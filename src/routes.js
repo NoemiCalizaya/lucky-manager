@@ -4,14 +4,15 @@ const express = require('express');
 const { requirePermission, requireLogin, setFlash, loginHandlers } = require('./auth');
 const { AppError, ValidationError, NotFoundError } = require('./errors');
 const { currentPeriod, isValidPeriod, todayISO, ageOn } = require('./categories');
-const { getCategories, getConfig, updateCategory, saveGeneral, recalculateCategories } = require('./services/settings');
+const { getCategories, getConfig, updateCategory, saveGeneral, recalculateCategories, modoPago } = require('./services/settings');
 const tutores = require('./services/tutores');
 const students = require('./services/students');
 const billing = require('./services/billing');
 const payments = require('./services/payments');
 const { getQrProvider } = require('./providers/qr');
-const QRCode = require('qrcode');
 const { staffRouter } = require('./registro-routes');
+const { comprobantesRouter } = require('./comprobantes-routes');
+const { renderCobroDetalle } = require('./cobro-view');
 
 // Errores de validación vuelven al formulario con los mensajes; otros errores de negocio, con un aviso.
 function handleError(err, req, res, { back, render }) {
@@ -45,6 +46,7 @@ function buildRouter() {
   r.use(requireLogin);
   r.get('/', (req, res) => res.redirect('/estudiantes'));
   r.use(staffRouter());
+  r.use(comprobantesRouter());
 
   // ---------- Estudiantes ----------
   r.get('/estudiantes', requirePermission('estudiantes.ver'), (req, res) => {
@@ -245,15 +247,15 @@ function buildRouter() {
   });
 
   r.get('/cobros/:id', requirePermission('cobros.gestionar'), async (req, res) => {
-    const db = req.app.locals.db;
-    const { cobro, qrs } = billing.getCobro(db, idParam(req));
-    const ultimo = qrs.find((q) => q.estado === 'generado');
-    const qrSvg = ultimo ? await QRCode.toString(ultimo.payload, { type: 'svg', margin: 1, width: 240 }) : null;
-    res.render('cobro_detalle', { title: `Cobro ${cobro.referencia}`, cobro, qrs, qrSvg });
+    await renderCobroDetalle(req, res, idParam(req));
   });
 
   r.post('/cobros/:id/qr', requirePermission('cobros.gestionar'), async (req, res) => {
     const id = idParam(req);
+    // Con modo_pago = comprobantes el QR está desactivado (el código se conserva por si vuelve la integración con el banco).
+    if (modoPago(req.app.locals.db) !== 'qr') {
+      throw new AppError('El cobro con QR está desactivado: el modo de pago actual es con comprobantes. El administrador puede cambiarlo en Configuración.', 409);
+    }
     try {
       await billing.generarQr(req.app.locals.db, id, getQrProvider(req.app.locals.config), res.locals.user);
       setFlash(req, 'ok', 'QR generado.');
@@ -297,7 +299,10 @@ function buildRouter() {
     const db = req.app.locals.db;
     res.render('configuracion', {
       title: 'Configuración', categorias: getCategories(db), errors: {},
-      general: { referencia_edad: getConfig(db, 'referencia_edad'), dia_vencimiento: getConfig(db, 'dia_vencimiento') },
+      general: {
+        referencia_edad: getConfig(db, 'referencia_edad'), dia_vencimiento: getConfig(db, 'dia_vencimiento'),
+        modo_pago: modoPago(db), datos_pago: getConfig(db, 'datos_pago'),
+      },
     });
   });
 

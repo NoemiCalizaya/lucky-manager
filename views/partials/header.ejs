@@ -15,7 +15,7 @@
       <% if (can('estudiantes.editar')) { %><a href="/solicitudes">Solicitudes</a><a href="/enlaces">QR de inscripción</a><% } %>
       <% if (can('tutores.gestionar')) { %><a href="/tutores">Tutores</a><% } %>
       <% if (can('cobros.gestionar')) { %><a href="/cobros">Cobros</a><% } %>
-      <% if (can('pagos.revisar')) { %><a href="/pagos/revision">Revisión de pagos</a><% } %>
+      <% if (can('pagos.revisar')) { %><a href="/comprobantes">Comprobantes<% if (locals.comprobantesPendientes) { %> <span class="badge warn"><%= locals.comprobantesPendientes %></span><% } %></a><a href="/pagos/revision">Revisión de pagos</a><% } %>
       <% if (can('reportes.ver')) { %><a href="/reportes">Reportes</a><% } %>
       <% if (can('configuracion.editar')) { %><a href="/configuracion">Configuración</a><% } %>
       <% if (can('auditoria.ver')) { %><a href="/auditoria">Auditoría</a><% } %>

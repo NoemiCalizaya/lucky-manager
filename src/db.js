@@ -149,6 +149,32 @@ CREATE TABLE IF NOT EXISTS solicitudes_registro (
   created_at TEXT NOT NULL
 );
 
+-- Comprobantes de pago (foto o PDF). Subirlos no paga el cobro: solo aprobarlos (una persona) lo hace.
+-- El archivo vive fuera de public/, con nombre aleatorio; "archivo" es la ruta relativa dentro de data/comprobantes/.
+CREATE TABLE IF NOT EXISTS comprobantes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cobro_id INTEGER NOT NULL REFERENCES cobros(id),
+  archivo TEXT NOT NULL,
+  nombre_original TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  tamano INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  origen TEXT NOT NULL DEFAULT 'secretaria' CHECK (origen IN ('secretaria','tutor')),
+  subido_por INTEGER REFERENCES usuarios(id),
+  subido_at TEXT NOT NULL,
+  monto INTEGER,
+  fecha_pago TEXT,
+  nro_operacion TEXT,
+  nro_operacion_canon TEXT,
+  nota TEXT,
+  estado TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente','aprobado','rechazado')),
+  motivo_rechazo TEXT,
+  revisado_por INTEGER REFERENCES usuarios(id),
+  revisado_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_comprobantes_cobro ON comprobantes(cobro_id, estado);
+CREATE INDEX IF NOT EXISTS idx_comprobantes_sha256 ON comprobantes(sha256);
 CREATE INDEX IF NOT EXISTS idx_solicitudes_estado ON solicitudes_registro(estado);
 CREATE INDEX IF NOT EXISTS idx_estudiantes_categoria ON estudiantes(categoria_codigo);
 CREATE INDEX IF NOT EXISTS idx_cobros_estado ON cobros(estado, vencimiento);
@@ -165,6 +191,8 @@ const DEFAULT_CATEGORIES = [
 const DEFAULT_CONFIG = {
   referencia_edad: 'registro', // 'registro' | 'inicio_anio'
   dia_vencimiento: '10',
+  modo_pago: 'comprobantes', // 'comprobantes' | 'qr' (qr = Generar QR y aviso del banco activos)
+  datos_pago: '', // texto libre: banco, cuenta, titular... lo edita el admin
 };
 
 // Fecha y hora locales en formato 'AAAA-MM-DD HH:MM:SS'.
@@ -189,8 +217,30 @@ function openDatabase(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(SCHEMA);
+  migrate(db);
   seedDefaults(db);
   return db;
+}
+
+// Forma canónica del número de operación para detectar repetidos aunque se escriba distinto:
+// minúsculas, solo letras y dígitos (sin espacios, guiones, puntos ni barras) y sin ceros a la izquierda.
+// Si queda vacío, el número no sirve.
+function canonizarOperacion(texto) {
+  return String(texto == null ? '' : texto).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/^0+/, '');
+}
+
+// Cambios mínimos para bases creadas con una versión anterior del esquema (CREATE TABLE IF NOT EXISTS no las alcanza).
+function migrate(db) {
+  const columnas = db.prepare('PRAGMA table_info(comprobantes)').all().map((c) => c.name);
+  if (!columnas.includes('nro_operacion_canon')) {
+    db.exec('ALTER TABLE comprobantes ADD COLUMN nro_operacion_canon TEXT');
+    const aprobados = db.prepare("SELECT id, nro_operacion FROM comprobantes WHERE nro_operacion IS NOT NULL").all();
+    const upd = db.prepare('UPDATE comprobantes SET nro_operacion_canon = ? WHERE id = ?');
+    for (const a of aprobados) upd.run(canonizarOperacion(a.nro_operacion) || null, a.id);
+  }
+  db.exec('DROP INDEX IF EXISTS idx_comprobantes_operacion_aprobada');
+  // Un mismo número de operación (en su forma canónica) no puede estar en dos comprobantes aprobados.
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_comprobantes_operacion_canon_aprobada ON comprobantes(nro_operacion_canon) WHERE estado = 'aprobado'");
 }
 
 // Ejecuta fn dentro de una transacción; si lanza error, deshace todo.
@@ -234,6 +284,7 @@ module.exports = {
   insertRow,
   updateRow,
   nowLocal,
+  canonizarOperacion,
   DEFAULT_CONFIG,
   DEFAULT_CATEGORIES,
 };

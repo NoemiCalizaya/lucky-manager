@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { openDatabase } = require('../src/db');
 const { createApp } = require('../src/app');
 const { hashPassword } = require('../src/auth');
+const { setConfig } = require('../src/services/settings');
 
 const CONFIG = {
   sessionSecret: 'test-secret',
@@ -47,6 +48,8 @@ function client(base) {
 
 test('flujo completo por HTTP: login, registro, cobros, QR, aviso del banco y permisos', async () => {
   const db = openDatabase(':memory:');
+  // Este flujo prueba el QR y el aviso del banco, que solo existen con modo_pago = qr (el predeterminado es comprobantes).
+  setConfig(db, 'modo_pago', 'qr');
   const pass = 'clave-de-prueba-1';
   db.prepare('INSERT INTO usuarios (username, nombre, password_hash, rol, created_at) VALUES (?,?,?,?,?)')
     .run('admin', 'Admin Prueba', hashPassword(pass), 'admin', '2026-01-01');

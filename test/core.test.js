@@ -180,6 +180,12 @@ test('aplica el descuento del estudiante al monto mensual', () => {
   assert.equal(billing.montoMensual(300, 50), 150);
 });
 
+test('un descuento que no da monto exacto se redondea a Bs enteros', () => {
+  assert.equal(billing.montoMensual(250, 33), 168); // 167,5 se redondea a 168
+  assert.equal(billing.montoMensual(250, 10), 225);
+  assert.equal(Number.isInteger(billing.montoMensual(250, 33)), true);
+});
+
 test('la referencia del cobro es única por estudiante y mes', () => {
   assert.equal(billing.referenciaCobro('2026-03', 42), 'LKY202603000042');
   assert.notEqual(billing.referenciaCobro('2026-03', 42), billing.referenciaCobro('2026-04', 42));

@@ -110,6 +110,35 @@ Cambia `evento_id` en cada prueba distinta; repetirlo es justo lo que prueba 5.5
 | 7.1 | Solo admin cambia categorías | Como secretaria, intentar `/configuracion` | Sin acceso a cambios | [ ] |
 | 7.2 | Recalcular categorías | Ejecutar recalcular | Categorías automáticas se actualizan; las manuales no cambian | [ ] |
 
+## 8. Comprobantes de pago (spec [comprobantes.md](specs/comprobantes.md); implementada la fase 1, casos por ejecutar a mano; solo secretaría y admin suben)
+
+| # | Caso | Pasos | Resultado esperado | Estado |
+|---|---|---|---|---|
+| 8.1 | Subir comprobante válido | Abrir un cobro pendiente y subir un JPG de menos de 5 MB | Queda `pendiente`; el cobro sigue pendiente | [ ] |
+| 8.2 | Archivo falso | Renombrar un `.exe` o `.txt` a `.jpg` y subirlo | Lo rechaza por tipo no permitido | [ ] |
+| 8.3 | Archivo muy pesado | Subir un archivo de más de 5 MB | Lo rechaza por tamaño | [ ] |
+| 8.4 | Cobro ya pagado | Intentar subir un comprobante a un cobro pagado | Lo rechaza | [ ] |
+| 8.5 | Aprobar | Anotar monto igual al del cobro y un número de operación; aprobar | Comprobante aprobado; cobro pagado con método comprobante | [ ] |
+| 8.6 | Monto distinto | Anotar un monto diferente al del cobro; aprobar | No deja aprobar; nada cambia | [ ] |
+| 8.7 | Sin número de operación | Aprobar sin número | Error en el campo | [ ] |
+| 8.8 | Número de operación repetido | Aprobar un segundo comprobante con el mismo número que uno aprobado | Lo rechaza con aviso | [ ] |
+| 8.9 | Rechazar | Rechazar sin motivo, luego con motivo | Sin motivo no deja; con motivo queda rechazado y el cobro pendiente | [ ] |
+| 8.10 | Segundo intento | Subir otro comprobante al cobro rechazado y aprobarlo | Dos comprobantes en el historial; el cobro queda pagado | [ ] |
+| 8.11 | Revisar dos veces | Intentar aprobar un comprobante ya aprobado | Lo rechaza | [ ] |
+| 8.12 | Archivo repetido | Subir el mismo archivo en dos cobros distintos | La revisión muestra aviso de archivo repetido | [ ] |
+| 8.13 | Privacidad del archivo | Copiar la dirección del archivo y abrirla sin sesión | Redirige al login; no muestra el archivo | [ ] |
+| 8.14 | Rol docente | Entrar como docente a `/comprobantes` | Acceso denegado | [ ] |
+| 8.15 | Auditoría | Subir, ver, aprobar y rechazar | Cada acción aparece en la auditoría con usuario y fecha | [ ] |
+| 8.16 | Nombre malicioso | Subir un archivo llamado `<script>alert(1)</script>.png` | El nombre se muestra como texto; no se ejecuta | [ ] |
+| 8.17 | Modo sin QR | Con `modo_pago = comprobantes`, abrir un cobro pendiente y llamar al aviso del banco | No hay botón «Generar QR»; el aviso responde 503 | [ ] |
+| 8.18 | Reporte | Pagar un cobro con comprobante y abrir `/reportes` | Cuenta en cobrado | [ ] |
+| 8.19 | Datos de pago sin configurar | Con `datos_pago` vacío, abrir la pantalla de «datos para pagar» de un cobro | Muestra referencia, monto y vencimiento, y el aviso «Falta configurar los datos de pago» (solo admin) | [ ] |
+| 8.20 | Datos de pago configurados | El admin escribe los datos de pago en la configuración y abre la pantalla de un cobro | Aparecen los datos y el texto para copiar por WhatsApp, sin nombre del estudiante | [ ] |
+| 8.21 | Subida solo interna (fase 1) | Entrar sin sesión a cualquier ruta de subida de comprobantes | Redirige al login; no existe enlace público para la familia | [ ] |
+| 8.22 | Número de operación con otro formato | Aprobar un comprobante con el número «123»; en otro cobro aprobar con «00-123» (o «0 123») | Lo rechaza con «Ese número de operación ya se usó» | [ ] |
+| 8.23 | Pago en efectivo con comprobante pendiente | Subir un comprobante a un cobro y, sin revisarlo, registrar el pago en efectivo | El comprobante pasa a rechazado con el motivo «El cobro ya fue pagado» | [ ] |
+| 8.24 | Tope de pendientes | Subir 10 comprobantes pendientes al mismo cobro y probar con el 11.º | El 11.º se rechaza con «Este cobro ya tiene demasiados comprobantes pendientes. Revíselos primero.» | [ ] |
+
 ---
 
 ## Registro de ejecuciones

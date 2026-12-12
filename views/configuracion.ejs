@@ -29,6 +29,18 @@
     <label class="campo"><span>Día de vencimiento de la mensualidad (1 a 28)</span>
       <input type="number" name="dia_vencimiento" value="<%= general.dia_vencimiento %>" min="1" max="28" required>
     </label>
+    <label class="campo<%= errors.modo_pago ? ' con-error' : '' %>"><span>Modo de pago</span>
+      <select name="modo_pago">
+        <option value="comprobantes" <%= general.modo_pago === 'comprobantes' ? 'selected' : '' %>>Con comprobante (la familia paga por el banco y la secretaría revisa el comprobante)</option>
+        <option value="qr" <%= general.modo_pago === 'qr' ? 'selected' : '' %>>Con QR del banco (activa «Generar QR» y el aviso automático del banco)</option>
+      </select>
+      <% if (errors.modo_pago) { %><small class="error"><%= errors.modo_pago %></small><% } %>
+    </label>
+    <label class="campo ancho<%= errors.datos_pago ? ' con-error' : '' %>"><span>Datos para pagar (banco, cuenta, titular; máximo 500 caracteres)</span>
+      <textarea name="datos_pago" rows="4" maxlength="500"><%= general.datos_pago %></textarea>
+      <small class="ayuda">Se muestran en cada cobro y en el texto para copiar por WhatsApp. No escriba datos personales de estudiantes.</small>
+      <% if (errors.datos_pago) { %><small class="error"><%= errors.datos_pago %></small><% } %>
+    </label>
     <div class="acciones"><button class="btn primary" type="submit">Guardar configuración</button></div>
   </form>
 </section>

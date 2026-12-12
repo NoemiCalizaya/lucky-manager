@@ -9,6 +9,8 @@ const { openDatabase } = require('./db');
 const { loadUser, csrf } = require('./auth');
 const { buildRouter } = require('./routes');
 const { publicRouter } = require('./registro-routes');
+const { subidaAntesDeCsrf } = require('./comprobantes-routes');
+const { modoPago } = require('./services/settings');
 const payments = require('./services/payments');
 const { AppError } = require('./errors');
 
@@ -40,6 +42,8 @@ function createApp({ db, config: cfg = config } = {}) {
 
   // Aviso de pago del banco: lo llama el banco, no un navegador, así que va sin CSRF pero con secreto.
   app.post('/api/pagos/notificacion', (req, res) => {
+    // Con modo_pago = comprobantes el aviso del banco está desactivado aunque exista WEBHOOK_SECRET.
+    if (modoPago(database) !== 'qr') return res.status(503).json({ error: 'Aviso del banco desactivado: el modo de pago es con comprobantes.' });
     if (!cfg.webhookSecret) return res.status(503).json({ error: 'Webhook no configurado.' });
     if (!secretoValido(req.get('x-webhook-secret'), cfg.webhookSecret)) return res.status(401).json({ error: 'No autorizado.' });
     const resultado = payments.procesarNotificacionBanco(database, req.body || {});
@@ -47,6 +51,8 @@ function createApp({ db, config: cfg = config } = {}) {
   });
 
   app.use(loadUser(database));
+  // La subida de comprobantes es multipart: multer debe leer el cuerpo (y el token) antes de que csrf() lo compruebe.
+  app.post('/cobros/:id/comprobantes', ...subidaAntesDeCsrf());
   app.use(csrf());
   app.use(publicRouter());
   app.use(buildRouter());

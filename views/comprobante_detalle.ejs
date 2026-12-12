@@ -1,0 +1,94 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<% const m = comprobante; const c = cobro; const kb = Math.max(1, Math.round(m.tamano / 1024)); %>
+<div class="barra">
+  <h1>Comprobante de <%= c.nombres %> · <%= c.periodo %></h1>
+  <div class="acciones">
+    <a class="btn" href="/cobros/<%= c.id %>">Ver cobro</a>
+    <a class="btn" href="/comprobantes">Volver a la bandeja</a>
+  </div>
+</div>
+
+<% if (repetidos.length) { %>
+<div class="flash error">
+  <strong>Archivo repetido.</strong> Este mismo archivo ya se subió antes:
+  <% repetidos.forEach((r, i) => { %><%= i ? ', ' : '' %><a href="/comprobantes/<%= r.id %>">comprobante <%= r.id %></a> (<%= r.nombres %>, <%= r.periodo %>, <%= r.estado %>)<% }) %>.
+  Verifique que no se esté usando un mismo pago para cobros distintos.
+</div>
+<% } %>
+
+<section class="card datos">
+  <div><span class="muted">Estado del comprobante</span><strong><span class="badge <%= m.estado === 'aprobado' ? 'ok' : m.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= m.estado %></span></strong></div>
+  <div><span class="muted">Estado del cobro</span><strong><span class="badge <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></strong></div>
+  <div><span class="muted">Monto del cobro</span><strong>Bs <%= c.monto %></strong></div>
+  <div><span class="muted">Referencia del cobro</span><strong><code><%= c.referencia %></code></strong></div>
+  <div><span class="muted">Vencimiento</span><strong><%= c.vencimiento %></strong></div>
+  <div><span class="muted">Origen</span><strong><%= m.origen %></strong></div>
+  <div><span class="muted">Subido</span><strong><%= m.subido_at %><%= m.subido_por_nombre ? ' · ' + m.subido_por_nombre : '' %></strong></div>
+  <div><span class="muted">Archivo</span><strong><%= m.nombre_original %> (<%= m.mime %>, <%= kb %> KB)</strong></div>
+  <% if (m.estado !== 'pendiente') { %>
+    <div><span class="muted">Revisado</span><strong><%= m.revisado_at %><%= m.revisado_por_nombre ? ' · ' + m.revisado_por_nombre : '' %></strong></div>
+  <% } %>
+  <% if (m.estado === 'aprobado') { %>
+    <div><span class="muted">Monto anotado</span><strong>Bs <%= m.monto %></strong></div>
+    <div><span class="muted">Fecha de pago</span><strong><%= m.fecha_pago || '—' %></strong></div>
+    <div><span class="muted">Número de operación</span><strong><%= m.nro_operacion %></strong></div>
+    <% if (m.nota) { %><div class="ancho"><span class="muted">Nota</span><strong><%= m.nota %></strong></div><% } %>
+  <% } %>
+  <% if (m.estado === 'rechazado') { %>
+    <div class="ancho"><span class="muted">Motivo del rechazo</span><strong><%= m.motivo_rechazo %></strong></div>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Archivo</h2>
+  <% if (m.mime === 'application/pdf') { %>
+    <p>
+      <a class="btn" href="/comprobantes/<%= m.id %>/archivo" target="_blank" rel="noopener">Abrir PDF</a>
+      <a class="btn" href="/comprobantes/<%= m.id %>/archivo?descargar=1">Descargar</a>
+    </p>
+  <% } else { %>
+    <p><img src="/comprobantes/<%= m.id %>/archivo" alt="Comprobante de pago subido" style="max-width:100%;max-height:640px"></p>
+    <p><a class="btn" href="/comprobantes/<%= m.id %>/archivo?descargar=1">Descargar</a></p>
+  <% } %>
+  <p class="ayuda">Compruebe que el comprobante muestre la referencia <code><%= c.referencia %></code>. Antes de aprobar, contraste el número de operación con la app o el extracto del banco. El archivo es privado y cada vez que se abre queda en la auditoría.</p>
+</section>
+
+<% if (revisable) { %>
+<section class="card">
+  <h2>Aprobar</h2>
+  <p class="ayuda">Anote lo que muestra el comprobante. El monto debe ser igual al del cobro (Bs <%= c.monto %>); si es distinto, rechácelo con un motivo. Si el comprobante no muestra la referencia pero lo verificó por otro medio, déjelo anotado en la nota.</p>
+  <form method="post" action="/comprobantes/<%= m.id %>/aprobar" class="form" onsubmit="return confirm('¿Aprobar este comprobante y marcar el cobro como pagado?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo<%= errors.monto ? ' con-error' : '' %>">
+      <span>Monto del comprobante (Bs) <em>*</em></span>
+      <input type="number" name="monto" value="<%= v.monto || '' %>" min="0" step="1" required>
+      <% if (errors.monto) { %><small class="error"><%= errors.monto %></small><% } %>
+    </label>
+    <%- include('partials/campo', { name: 'fecha_pago', label: 'Fecha del pago', type: 'date', errors, v }) %>
+    <label class="campo<%= errors.nro_operacion ? ' con-error' : '' %>">
+      <span>Número de operación <em>*</em></span>
+      <input type="text" name="nro_operacion" value="<%= v.nro_operacion || '' %>" maxlength="60" required>
+      <% if (errors.nro_operacion) { %><small class="error"><%= errors.nro_operacion %></small><% } %>
+    </label>
+    <%- include('partials/campo', { name: 'nota', label: 'Nota (opcional)', type: 'textarea', wide: true, errors, v }) %>
+    <div class="acciones"><button class="btn primary" type="submit">Aprobar y marcar como pagado</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Rechazar</h2>
+  <p class="ayuda">El motivo queda guardado; el cobro sigue pendiente y el archivo se conserva.</p>
+  <form method="post" action="/comprobantes/<%= m.id %>/rechazar" class="filtros">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo<%= errors.motivo ? ' con-error' : '' %>">
+      <span>Motivo del rechazo</span>
+      <input name="motivo" maxlength="500" value="<%= v.motivo || '' %>" style="min-width:360px" required>
+      <% if (errors.motivo) { %><small class="error"><%= errors.motivo %></small><% } %>
+    </label>
+    <button class="btn" type="submit">Rechazar</button>
+  </form>
+</section>
+<% } else if (m.estado === 'pendiente') { %>
+<section class="card"><p>El cobro ya no está pendiente, así que este comprobante no se puede revisar.</p></section>
+<% } %>
+<%- include('partials/footer') %>

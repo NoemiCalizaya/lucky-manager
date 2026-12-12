@@ -52,17 +52,42 @@ function updateCategory(db, codigo, input, user) {
   audit(db, user, 'editar', 'categoria', codigo, { antes: { edad_min: existing.edad_min, edad_max: existing.edad_max, monto_base: existing.monto_base }, despues: changes });
 }
 
+const MODOS_PAGO = ['comprobantes', 'qr'];
+const MAX_DATOS_PAGO = 500;
+
 function saveGeneral(db, input, user) {
   const modo = input.referencia_edad;
   const dia = Number(input.dia_vencimiento);
   const errors = {};
   if (!['registro', 'inicio_anio'].includes(modo)) errors.referencia_edad = 'Opción no válida.';
   if (!Number.isInteger(dia) || dia < 1 || dia > 28) errors.dia_vencimiento = 'Use un día entre 1 y 28.';
+
+  // Modo de pago y datos para pagar: si el campo no viene en el envío, se conserva el valor actual.
+  const cambios = { referencia_edad: modo, dia_vencimiento: dia };
+  if (input.modo_pago !== undefined) {
+    if (!MODOS_PAGO.includes(input.modo_pago)) errors.modo_pago = 'Opción no válida.';
+    else cambios.modo_pago = input.modo_pago;
+  }
+  if (input.datos_pago !== undefined) {
+    const datos = String(input.datos_pago).replace(/\r\n/g, '\n').trim();
+    if (datos.length > MAX_DATOS_PAGO) errors.datos_pago = `Use como máximo ${MAX_DATOS_PAGO} caracteres.`;
+    else cambios.datos_pago = datos;
+  }
   if (Object.keys(errors).length) throw new ValidationError(errors);
 
-  setConfig(db, 'referencia_edad', modo);
-  setConfig(db, 'dia_vencimiento', dia);
-  audit(db, user, 'editar', 'configuracion', null, { referencia_edad: modo, dia_vencimiento: dia });
+  tx(db, () => {
+    for (const [clave, valor] of Object.entries(cambios)) setConfig(db, clave, valor);
+    // En auditoría no se copia el texto libre de datos_pago, solo su largo.
+    const detalle = { ...cambios };
+    if ('datos_pago' in detalle) detalle.datos_pago = `(${detalle.datos_pago.length} caracteres)`;
+    audit(db, user, 'editar', 'configuracion', null, detalle);
+  });
+}
+
+// 'comprobantes' (predeterminado): el pago se confirma con un comprobante revisado por una persona.
+// 'qr': se activan Generar QR y el aviso del banco.
+function modoPago(db) {
+  return getConfig(db, 'modo_pago') === 'qr' ? 'qr' : 'comprobantes';
 }
 
 // Reasigna la categoría automática de los estudiantes (los corregidos a mano no se tocan).
@@ -96,5 +121,8 @@ module.exports = {
   ageLimits,
   updateCategory,
   saveGeneral,
+  modoPago,
+  MODOS_PAGO,
+  MAX_DATOS_PAGO,
   recalculateCategories,
 };

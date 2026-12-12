@@ -19,23 +19,83 @@
 
 <% if (c.estado === 'pendiente') { %>
 <section class="card">
-  <h2>Cobro con QR</h2>
+  <h2>Datos para pagar</h2>
+  <p class="ayuda">Envíe este texto a la familia. No incluye el nombre del estudiante. La familia debe escribir la referencia en la glosa de la transferencia.</p>
+  <div class="datos">
+    <div><span class="muted">Referencia</span><strong><code><%= c.referencia %></code></strong></div>
+    <div><span class="muted">Monto</span><strong>Bs <%= c.monto %></strong></div>
+    <div><span class="muted">Vence</span><strong><%= c.vencimiento %></strong></div>
+  </div>
+  <% if (datosPago) { %>
+    <p style="white-space:pre-line"><%= datosPago %></p>
+  <% } else if (can('configuracion.editar')) { %>
+    <p class="flash error">Falta configurar los datos de pago. <a href="/configuracion">Escríbalos en Configuración</a>.</p>
+  <% } %>
+  <label class="campo ancho"><span>Texto para copiar (WhatsApp)</span>
+    <textarea id="texto-pago" rows="8" readonly><%= textoPago %></textarea>
+  </label>
+  <div class="acciones">
+    <button class="btn" type="button" onclick="var t=document.getElementById('texto-pago');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.resolve(document.execCommand('copy'))).then(function(){this.textContent='Copiado'}.bind(this))">Copiar texto</button>
+  </div>
+</section>
+
+<% if (can('pagos.revisar')) { %>
+<section class="card">
+  <h2>Comprobante de pago</h2>
+  <p class="ayuda">Suba la foto (JPG o PNG) o el PDF que envió la familia. Máximo 5 MB. Subirlo no marca el cobro como pagado: primero hay que revisarlo y aprobarlo.</p>
+  <form method="post" action="/cobros/<%= c.id %>/comprobantes" enctype="multipart/form-data" class="filtros">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo<%= errors.archivo ? ' con-error' : '' %>">
+      <span>Archivo del comprobante</span>
+      <input type="file" name="archivo" accept="image/jpeg,image/png,application/pdf" required>
+      <% if (errors.archivo) { %><small class="error"><%= errors.archivo %></small><% } %>
+    </label>
+    <button class="btn primary" type="submit">Subir comprobante</button>
+  </form>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>Otras formas de pago</h2>
   <% if (qrSvg) { %>
     <div class="qr"><%- qrSvg %></div>
     <p class="ayuda">Si el padre, madre o tutor paga con este QR, el sistema vincula el pago por la referencia, no por el nombre de quien paga.</p>
-  <% } else { %>
+  <% } else if (modo === 'qr') { %>
     <p class="muted">Aún no hay QR para este cobro.</p>
   <% } %>
   <div class="acciones">
+    <% if (modo === 'qr') { %>
     <form method="post" action="/cobros/<%= c.id %>/qr" class="inline">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <button class="btn" type="submit"><%= qrSvg ? 'Generar nuevo QR' : 'Generar QR de pago' %></button>
     </form>
+    <% } %>
     <form method="post" action="/cobros/<%= c.id %>/efectivo" class="inline" onsubmit="return confirm('¿Registrar el pago en efectivo de Bs <%= c.monto %>?')">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <button class="btn primary" type="submit">Registrar pago en efectivo</button>
     </form>
   </div>
+</section>
+<% } %>
+
+<% if (comprobantes.length) { %>
+<section class="card">
+  <h2>Comprobantes de este cobro</h2>
+  <table>
+    <thead><tr><th>Subido</th><th>Archivo</th><th>Origen</th><th>Estado</th><th>Motivo del rechazo</th><th></th></tr></thead>
+    <tbody>
+    <% comprobantes.forEach((m) => { %>
+      <tr>
+        <td><%= m.subido_at %></td>
+        <td><%= m.nombre_original %></td>
+        <td><%= m.origen %></td>
+        <td><span class="badge <%= m.estado === 'aprobado' ? 'ok' : m.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= m.estado %></span></td>
+        <td><%= m.motivo_rechazo || '—' %></td>
+        <td><a href="/comprobantes/<%= m.id %>">Abrir</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
 </section>
 <% } %>
 

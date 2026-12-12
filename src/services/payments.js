@@ -4,13 +4,25 @@ const { tx, insertRow, nowLocal } = require('../db');
 const { audit } = require('../audit');
 const { ValidationError, NotFoundError, AppError } = require('../errors');
 
-// Marca un cobro como pagado. Debe llamarse dentro de tx().
+const MOTIVO_COBRO_PAGADO = 'El cobro ya fue pagado';
+
+// Marca un cobro como pagado. Debe llamarse dentro de tx(). Sea cual sea la vía (efectivo, aviso del banco o
+// comprobante), los comprobantes que sigan pendientes del cobro pasan a rechazados con un motivo automático
+// (sin revisor). Si el comprobante que se aprueba ya está marcado 'aprobado', no se toca.
 function marcarPagado(db, cobro, { monto, metodo, bancoRef = null, pagadorNombre = null, pagadorCuenta = null }) {
-  db.prepare(`
+  const ahora = nowLocal();
+  const res = db.prepare(`
     UPDATE cobros SET estado = 'pagado', metodo_pago = ?, pagado_at = ?, pagado_monto = ?
     WHERE id = ? AND estado = 'pendiente'
-  `).run(metodo, nowLocal(), monto, cobro.id);
+  `).run(metodo, ahora, monto, cobro.id);
+  if (res.changes === 0) throw new AppError('Este cobro no está pendiente.', 409);
   db.prepare("UPDATE pagos_qr SET estado = 'pagado' WHERE cobro_id = ? AND estado = 'generado'").run(cobro.id);
+  const pendientes = db.prepare("SELECT id FROM comprobantes WHERE cobro_id = ? AND estado = 'pendiente'").all(cobro.id);
+  for (const p of pendientes) {
+    db.prepare("UPDATE comprobantes SET estado = 'rechazado', motivo_rechazo = ?, revisado_at = ? WHERE id = ?")
+      .run(MOTIVO_COBRO_PAGADO, ahora, p.id);
+    audit(db, null, 'rechazo_automatico_comprobante', 'comprobante', p.id, { cobro_id: cobro.id });
+  }
   return { bancoRef, pagadorNombre, pagadorCuenta };
 }
 
@@ -92,6 +104,8 @@ function listarNotificaciones(db, { soloRevisar = true } = {}) {
 }
 
 module.exports = {
+  MOTIVO_COBRO_PAGADO,
+  marcarPagado,
   procesarNotificacionBanco,
   registrarPagoManual,
   listarNotificaciones,

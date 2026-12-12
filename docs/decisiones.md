@@ -64,6 +64,17 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 - **Reemplaza:** la regla anterior «no es repositorio git».
 - **Revisable:** sí.
 
+### T11 · Comprobantes de pago: almacenamiento y recepción de archivos (técnica, 2026-12-11)
+- **Decisión:**
+  - Los archivos se guardan en disco en `data/comprobantes/AAAA-MM/`, **fuera de `public/`**, con nombre aleatorio (el nombre original solo se guarda como texto) y permisos `0700` en la carpeta y `0600` en cada archivo. Se entregan solo por `GET /comprobantes/:id/archivo`, con sesión y permiso `pagos.revisar`, con `nosniff` y `no-store`. La carpeta se puede cambiar con `COMPROBANTES_DIR`.
+  - Dependencia nueva: `multer` 2.5.0, con almacenamiento en memoria y límites: 5 MB, un archivo, pocos campos de texto y sin nombres de campo anidados. El tipo real se valida por la firma (JPG, PNG, PDF), no por la extensión.
+  - La subida es multipart y el token CSRF viaja en el cuerpo, así que multer se ejecuta **antes de `csrf()` solo en `POST /cobros/:id/comprobantes`**, y solo después de comprobar sesión (si no, redirige al login) y permiso. Multer trabaja en memoria y el archivo se escribe a disco solo después de que `csrf()` pasa. La verificación del token sigue siendo la de siempre.
+  - El número de operación se guarda tal como lo escribió quien revisa y en una **forma canónica** (`nro_operacion_canon`: minúsculas, solo letras y dígitos, sin ceros a la izquierda). El duplicado entre comprobantes aprobados se detecta por la canónica, con índice único parcial.
+  - `marcarPagado` rechaza automáticamente los comprobantes pendientes del cobro (motivo «El cobro ya fue pagado», sin revisor) sea cual sea la vía de pago, y lanza 409 si el cobro ya no estaba pendiente. Tope de 10 comprobantes pendientes por cobro.
+  - `modo_pago` (`comprobantes` por defecto | `qr`) apaga o enciende «Generar QR» y el aviso del banco. **Las bases que ya usaban QR real deben cambiarlo a `qr` en Configuración tras desplegar**, porque el valor predeterminado nuevo se inserta al arrancar.
+- **Motivo:** los comprobantes son datos sensibles (nombre, cuenta, documento); deben ser privados, auditados y no salir del servidor (T6).
+- **Revisable:** sí. Detalle en [specs/comprobantes.md](specs/comprobantes.md).
+
 ---
 
 ## Negocio
@@ -81,6 +92,7 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 ### N3 · Montos y día de vencimiento (negocio, pendiente de confirmar)
 - **Decisión de ejemplo:** ODI 1 y 2 = Bs 250; ODI 3 = Bs 300. Vencimiento el día 10 de cada mes.
 - **Estado:** los montos son ejemplos y deben confirmarse con la academia antes de usar cobros reales.
+- **Redondeo del descuento:** el monto del cobro con descuento se redondea «mitad hacia arriba» a Bs enteros (ejemplo: 250 con 33 % de descuento = 168; 167,5 sube a 168). Una prueba automática lo fija.
 - **Revisable:** sí, en la configuración de categorías.
 
 ### N4 · Un solo responsable de pago por estudiante (negocio)
@@ -115,6 +127,24 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 - **Motivo:** saber quién hizo qué cuando hay un problema con un pago o un dato.
 - **Revisable:** no.
 
+### N10 · Pagos con comprobante en lugar de la API QR del banco (negocio, 2026-12-11)
+- **Decisión:** el cobro mensual se paga fuera del sistema (transferencia o QR bancario) y se confirma con un **comprobante** que una persona revisa y aprueba. Ya no se espera la integración con Bisa QR para empezar a cobrar. Detalle en [specs/comprobantes.md](specs/comprobantes.md).
+- **Motivo:** el banco no entregó la documentación ni la API Key; así la academia puede cobrar sin depender de él.
+- **Consecuencias:** aprobar es siempre humano y un comprobante puede ser falso; la verificación contra la app del banco es un paso de la secretaría. Los archivos son datos sensibles: privados, sin servicios externos (T6).
+- **No reemplaza T5:** el proveedor de QR y el aviso del banco se conservan desactivados, por si se integra Bisa más adelante.
+- **Decisiones tomadas (2026-12-11, la dueña aceptó las recomendaciones):**
+  - Fase 1: solo secretaría y admin suben comprobantes. La fase 2 (enlace por cobro para la familia) queda como dirección, sin implementar.
+  - Se conserva el QR y el aviso del banco, desactivados por el interruptor `modo_pago` (predeterminado `comprobantes`).
+  - Sin pagos parciales: el monto anotado debe igualar el del cobro.
+  - Verificación: la secretaría contrasta el número de operación con la app o el extracto del banco antes de aprobar. Es un procedimiento, no una función del sistema.
+  - Archivos de hasta 5 MB, en JPG, PNG o PDF.
+  - Corregir una aprobación por error se resuelve junto con la anulación de cobros; no entra en esta entrega.
+  - Conservación: 5 años, a confirmar con contabilidad. Sin borrado automático por ahora.
+  - Los respaldos deben incluir `data/comprobantes/` junto con `data/lucky.db`.
+- **Sigue abierto:** banco y cuenta o QR estático de la academia (se guardan en la configuración, no en el código). No bloquea la implementación.
+- **Estado:** spec con decisiones tomadas; sin código todavía.
+- **Revisable:** sí.
+
 ---
 
 ## Pendientes de decisión
@@ -125,7 +155,7 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 | Texto legal del consentimiento | Asesor legal | Ver N7 |
 | Integración con Bisa QR | Equipo técnico + banco | Falta documentación y API Key (ver T5) |
 | Despliegue con HTTPS y `trust proxy` | Equipo técnico | Ver T4 |
-| Respaldos de `data/lucky.db` | Dueña / equipo técnico | Hoy no hay respaldo automático |
+| Respaldos de `data/lucky.db` y `data/comprobantes/` | Dueña / equipo técnico | Hoy no hay respaldo automático; con comprobantes el respaldo debe incluir ambos (N10) |
 | Vigencia por defecto de los enlaces de registro (hoy 30 días) | Lead | Spec [registro-qr.md](specs/registro-qr.md), pregunta 1 |
 | Mensaje de la página de «gracias» (¿cuándo contactan a la familia?) | Lead | Spec registro-qr, pregunta 2 |
 | Límite de 5 envíos por IP: ¿alcanza si varias familias usan el mismo Wi-Fi? | Lead / equipo técnico | Spec registro-qr, pregunta 3; puede bloquear a familias en la misma red |
@@ -137,7 +167,11 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 | Hosting: Render o Railway (recomendados) frente a VPS | Lead / dueña | Sin administrar servidor; VPS solo con soporte técnico |
 | Dominio .com registrado a nombre de la academia, con renovación automática | Lead | Costo aprox. $11 a $20 al año; .bo unos $95 a $122 al año |
 | Enlaces de registro en publicidad: dominio público HTTPS, un enlace por campaña, CAPTCHA | Equipo técnico | Requisito antes de publicar en redes; ver conversación de la sesión |
-| Comprobantes: almacenamiento privado, con enlaces temporales para verlos | Equipo técnico | Datos sensibles; pendiente de spec |
+| Comprobantes: almacenamiento privado, con enlaces temporales para verlos | Equipo técnico | Datos sensibles. Spec [comprobantes.md](specs/comprobantes.md): propone entrega solo con login y permiso, sin enlaces temporales en la fase 1 |
+| Comprobantes: escribir y enseñar a la secretaría el procedimiento de verificación con la app o el extracto del banco (decidido en N10) | Dueña / secretaría | Spec comprobantes, pregunta 4; falta redactar el procedimiento |
+| Comprobantes: cómo corregir uno aprobado por error | Lead | Decidido: se resuelve junto con la anulación de cobros (ver arriba); spec comprobantes, pregunta 6 |
+| Comprobantes: confirmar con contabilidad los 5 años de conservación | Dueña / contabilidad | Decidido 5 años a confirmar; spec comprobantes, pregunta 7 |
+| Comprobantes: banco y cuenta (o QR estático) de la academia para recibir pagos | Dueña | **Abierta.** Spec comprobantes, pregunta 8; va en la configuración (`datos_pago`), no en el código; no bloquea la implementación |
 | Avisos al admin por Gmail sin datos personales de estudiantes | Equipo técnico | Pendiente de spec; gratis con cuenta Gmail (500 destinatarios al día) |
 | Alcance inicial sin Bisa QR (desplegar primero registro y pagos en efectivo) | Lead / dueña | Ver estimación de horas y cobro en la sesión |
 | Tarifa de desarrollo y mantenimiento | Dueña | Estimación: 36 a 55 horas sin Bisa; 51 a 85 con Bisa |
@@ -164,6 +198,8 @@ Estos materiales son para las clases de inglés y no forman parte de la app; no 
 |---|---|---|
 | dic 2026 | Documento creado a partir de `HANDOFF.md` | Equipo |
 | dic 2026 | Agregados pendientes de costos, hosting, dominio, comprobantes, avisos y alcance inicial | Equipo |
+| 2026-12-11 | Agregada N10 (pagos con comprobante) y las preguntas abiertas de la spec de comprobantes | Equipo |
+| 2026-12-11 | N10: la dueña aceptó las recomendaciones de las preguntas 1 a 7 y 9; la 8 (cuenta bancaria) sigue abierta | Equipo |
 
 ## Historial de cambios
 

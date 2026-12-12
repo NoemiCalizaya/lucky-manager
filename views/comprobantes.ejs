@@ -1,0 +1,26 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Comprobantes por revisar</h1>
+<p class="muted">Comprobantes de pago subidos que esperan revisión, del más antiguo al más nuevo. Para subir uno nuevo, abra el cobro del estudiante. Si un cobro ya se pagó por otra vía, sus comprobantes pendientes no aparecen aquí.</p>
+<% if (pendientes.length === 0) { %>
+  <p class="card muted">No hay comprobantes pendientes de revisión.</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Subido</th><th>Estudiante</th><th>Periodo</th><th>Monto del cobro (Bs)</th><th>Referencia</th><th>Origen</th><th></th></tr></thead>
+  <tbody>
+  <% pendientes.forEach((p) => { %>
+    <tr>
+      <td><%= p.subido_at %></td>
+      <td><%= p.nombres %></td>
+      <td><%= p.periodo %></td>
+      <td><%= p.cobro_monto %></td>
+      <td><code><%= p.referencia %></code></td>
+      <td><%= p.origen %></td>
+      <td><a class="btn" href="/comprobantes/<%= p.id %>">Revisar</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

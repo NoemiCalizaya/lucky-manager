@@ -85,7 +85,8 @@ function csrf() {
     delete req.session.flash;
 
     if (req.method !== 'POST') return next();
-    const sent = Buffer.from(String(req.body && req.body._csrf ? req.body._csrf : ''));
+    // Un _csrf que no sea texto (por ejemplo, una lista) se toma como inválido.
+    const sent = Buffer.from(req.body && typeof req.body._csrf === 'string' ? req.body._csrf : '');
     const expected = Buffer.from(req.session.csrf);
     const ok = sent.length === expected.length && crypto.timingSafeEqual(sent, expected);
     if (!ok) return res.status(403).render('error', { title: 'Error', status: 403, message: 'La sesión del formulario expiró. Recargue la página e intente de nuevo.' });

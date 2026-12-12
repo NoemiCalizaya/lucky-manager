@@ -8,6 +8,8 @@ data/
 .claude/settings.local.json
 .claude/ctx-guard/
 .claude/worktrees/
+# Capturas y registros del navegador (Playwright)
+.playwright-mcp/
 
 # Sistema
 .DS_Store

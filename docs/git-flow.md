@@ -68,6 +68,8 @@ El equipo está en `.claude/agents/`:
 | `tester` | Escribe y ejecuta pruebas. | haiku | Solo `test/` (lo impone `.claude/hooks/tests-only.js`) |
 | `reviewer` | Revisa con ojos frescos. | sonnet (esfuerzo alto) | Nada (solo lee) |
 
+Para la UI, `implementer` comprueba sus pantallas en el navegador con Playwright (decisión T13). Hace falta tener ese servidor MCP configurado en el PC; para verlo: `claude mcp list`.
+
 Cómo arrancar:
 
 ```

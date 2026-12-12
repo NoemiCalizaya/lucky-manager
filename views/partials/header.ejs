@@ -1,4 +1,9 @@
-<!doctype html>
+<%
+  // Cada vista indica su sección para marcarla en el menú.
+  const seccion = locals.seccion;
+  const actual = (nombre) => seccion === nombre ? ' aria-current="page"' : '';
+  const icono = (d) => `<svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"></path></svg>`;
+%><!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -6,26 +11,44 @@
   <title><%= title %> · Lucky Manager</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
+<body<% if (user) { %> class="con-menu"<% } %>>
 <% if (user) { %>
-  <header class="top">
-    <a class="brand" href="/estudiantes">Lucky Manager</a>
-    <nav>
-      <a href="/estudiantes">Estudiantes</a>
-      <% if (can('estudiantes.editar')) { %><a href="/solicitudes">Solicitudes</a><a href="/enlaces">QR de inscripción</a><% } %>
-      <% if (can('tutores.gestionar')) { %><a href="/tutores">Tutores</a><% } %>
-      <% if (can('cobros.gestionar')) { %><a href="/cobros">Cobros</a><% } %>
-      <% if (can('pagos.revisar')) { %><a href="/comprobantes">Comprobantes<% if (locals.comprobantesPendientes) { %> <span class="badge warn"><%= locals.comprobantesPendientes %></span><% } %></a><a href="/pagos/revision">Revisión de pagos</a><% } %>
-      <% if (can('reportes.ver')) { %><a href="/reportes">Reportes</a><% } %>
-      <% if (can('configuracion.editar')) { %><a href="/configuracion">Configuración</a><% } %>
-      <% if (can('auditoria.ver')) { %><a href="/auditoria">Auditoría</a><% } %>
-    </nav>
-    <span class="who"><%= user.nombre %> · <%= user.rol %></span>
-    <form method="post" action="/logout" class="inline">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button class="link" type="submit">Salir</button>
-    </form>
+  <header class="barra-movil">
+    <button class="menu-abrir" type="button" popovertarget="menu" aria-label="Abrir menú"><%- icono('M4 7h16M4 12h16M4 17h16') %></button>
+    <span class="marca">Lucky Manager</span>
   </header>
+  <div class="menu" id="menu" popover>
+    <div class="menu-cabecera">
+      <a class="marca" href="/estudiantes">Lucky Manager</a>
+      <button class="menu-cerrar" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Cerrar menú"><%- icono('M6 6l12 12M18 6L6 18') %></button>
+    </div>
+    <nav aria-label="Principal">
+      <div class="menu-grupo">Academia</div>
+      <a href="/estudiantes"<%- actual('estudiantes') %>><%- icono('M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7M2.5 20c.6-3.8 3.1-6 6.5-6s5.9 2.2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.9 2.7 2.7 3 5.2') %><span>Estudiantes</span></a>
+      <% if (can('tutores.gestionar')) { %><a href="/tutores"<%- actual('tutores') %>><%- icono('M12 20s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10z') %><span>Tutores</span></a><% } %>
+      <% if (can('estudiantes.editar')) { %>
+        <a href="/solicitudes"<%- actual('solicitudes') %>><%- icono('M9 4h6v3H9zM15 5.5h3V20H6V5.5h3M9 12h6M9 16h4') %><span>Inscripciones</span></a>
+        <a href="/enlaces"<%- actual('enlaces') %>><%- icono('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M20 18v2h-2') %><span>QR de inscripción</span></a>
+      <% } %>
+      <% if (can('cobros.gestionar') || can('pagos.revisar')) { %><div class="menu-grupo">Pagos</div><% } %>
+      <% if (can('cobros.gestionar')) { %><a href="/cobros"<%- actual('cobros') %>><%- icono('M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM12 9.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5') %><span>Cobros</span></a><% } %>
+      <% if (can('pagos.revisar')) { %>
+        <a href="/comprobantes"<%- actual('comprobantes') %>><%- icono('M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6') %><span>Comprobantes</span><% if (locals.comprobantesPendientes) { %> <span class="badge warn contador"><%= locals.comprobantesPendientes %></span><% } %></a>
+        <a href="/pagos/revision"<%- actual('revision') %>><%- icono('M12 3.5l9 16H3zM12 10v4M12 17v.5') %><span>Revisión de pagos</span></a>
+      <% } %>
+      <% if (can('reportes.ver') || can('configuracion.editar') || can('auditoria.ver')) { %><div class="menu-grupo">Administración</div><% } %>
+      <% if (can('reportes.ver')) { %><a href="/reportes"<%- actual('reportes') %>><%- icono('M4 20h16M7 16v-5M12 16V6M17 16v-8') %><span>Reportes</span></a><% } %>
+      <% if (can('configuracion.editar')) { %><a href="/configuracion"<%- actual('configuracion') %>><%- icono('M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9 15a2 2 0 1 1 0 4a2 2 0 1 1 0-4') %><span>Configuración</span></a><% } %>
+      <% if (can('auditoria.ver')) { %><a href="/auditoria"<%- actual('auditoria') %>><%- icono('M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17M12 7.5V12l3 2') %><span>Auditoría</span></a><% } %>
+    </nav>
+    <div class="menu-usuario">
+      <span><%= user.nombre %><small><%= user.rol %></small></span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="link" type="submit">Salir</button>
+      </form>
+    </div>
+  </div>
 <% } %>
 <main>
-  <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+  <% if (flash) { %><div class="flash <%= flash.type %>" role="status"><%= flash.msg %></div><% } %>

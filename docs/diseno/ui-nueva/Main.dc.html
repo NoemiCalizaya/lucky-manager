@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estudiantes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f7fa}
+a{color:#1f3864}a:hover{color:#34548f}
+button,input,select{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #7fa3e0;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0 !important}
+</style>
+</helmet>
+<div style="position: relative; display: flex; flex-wrap: wrap; min-height: 100vh; background: #f5f7fa; color: #20242b; font-family: Figtree, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<nav aria-label="Principal" style="flex: 1 1 224px; box-sizing: border-box; background: #1f3864; color: #ffffff; padding: 24px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 0 12px 8px; font-size: 20px; font-weight: 700">Lucky Manager</div>
+<div style="margin: 16px 12px 4px; font-size: 13px; color: #a9bbda">Academia</div>
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #1f3864; background: #ffffff; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.6-3.8 3.1-6 6.5-6s5.900 2.200 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.800c1.700.900 2.700 2.700 3 5.200"></path></svg><span>Estudiantes</span></a>
+<a href="Tutores.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 20s-7.500-4.300-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.700-7.500 10-7.500 10z"></path></svg><span>Tutores</span></a>
+<a href="Solicitudes.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 4h6v3H9zM15 5.500h3V20H6V5.500h3M9 12h6M9 16h4"></path></svg><span>Inscripciones</span></a>
+<div style="margin: 16px 12px 4px; font-size: 13px; color: #a9bbda">Pagos</div>
+<a href="Cobros.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.500"></circle></svg><span>Cobros</span></a>
+<a href="Comprobantes.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"></path></svg><span>Comprobantes</span><span style="margin-left: auto; min-width: 24px; padding: 2px 7px; box-sizing: border-box; border-radius: 12px; background: #ffd58a; color: #4a2c00; font-size: 13px; font-weight: 700; text-align: center">3</span></a>
+<div style="margin: 16px 12px 4px; font-size: 13px; color: #a9bbda">Administración</div>
+<a href="Reportes.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"></path></svg><span>Reportes</span></a>
+<a href="Configuracion.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg><span>Configuración</span></a>
+<a href="Auditoria.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: #dbe4f3; background: transparent; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.500"></circle><path d="M12 7.500V12l3 2"></path></svg><span>Auditoría</span></a>
+<div style="margin-top: auto; padding: 24px 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px"><span>Usuario<br><span style="color: #a9bbda">Administración</span></span><a href="Login.dc.html" style="color: #ffffff; padding: 12px 0">Salir</a></div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; color: #1f3864">Estudiantes</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #c3cbd8; background: #ffffff; color: #1f3864"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M5 20h14"></path></svg>Exportar a Excel</button><a href="EstudianteForm.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #1f3864; background: #1f3864; color: #ffffff"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg>Nuevo estudiante</a></div>
+</header>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div role="group" aria-label="Categoría" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.css}}">{{t.label}} <span style="font-weight: 400">{{t.n}}</span></button></sc-for>
+</div>
+<div style="flex: 1 1 320px; max-width: 480px; display: flex; gap: 8px">
+<label style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 12px; background: #ffffff; border: 1px solid #8d96a5; border-radius: 8px; color: #5f6368"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4.500 4.500"></path></svg><input id="buscar" aria-label="Buscar estudiante o tutor" placeholder="Nombre del estudiante o tutor" value="{{q}}" onChange="{{setQ}}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #20242b; font-size: 15px"></label>
+<select id="estado" aria-label="Estado" value="{{estado}}" onChange="{{setEstado}}" style="min-height: 44px; padding: 0 10px; background: #ffffff; border: 1px solid #8d96a5; border-radius: 8px; color: #20242b; font-size: 15px"><option value="activo">Activos</option><option value="retirado">Retirados</option><option value="">Todos</option></select>
+</div>
+</div>
+<div style="background: #ffffff; border: 1px solid #d6dbe3; border-radius: 12px; box-sizing: border-box; overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 900px; font-size: 15px">
+<thead><tr><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 22%">Estudiante</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 7%">Edad</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 11%">Categoría</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 17%">Tutor principal</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 12%">Celular</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 18%">Pago de diciembre</th><th scope="col" style="padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600; color: #1f3864; background: #e8eef8; white-space: nowrap; width: 13%">Estado</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr>
+<th scope="row" style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400"><button type="button" onClick="{{r.open}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #1f3864; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer">{{r.name}}</button></th>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400">{{r.age}}</td>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400"><span style="{{r.catCss}}">{{r.cat}}</span></td>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400">{{r.tutor}}</td>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400; white-space: nowrap">{{r.cel}}</td>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400"><span style="{{r.payCss}}">{{r.pay}}</span></td>
+<td style="padding: 9px 14px; border-bottom: 1px solid #e4e8ee; text-align: left; font-weight: 400; color: #4c5157">{{r.estado}}</td>
+</tr></sc-for>
+</tbody></table>
+<sc-if value="{{vacio}}" hint-placeholder-val="{{false}}"><div style="padding: 40px 24px; text-align: center"><p style="margin: 0 0 12px">Ningún estudiante coincide con estos filtros.</p><button type="button" onClick="{{limpiar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #c3cbd8; background: #ffffff; color: #1f3864">Limpiar filtros</button></div></sc-if>
+</div>
+<footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #4c5157">
+<span>{{resumen}}</span>
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" onClick="{{prev}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #c3cbd8; background: #ffffff; color: #1f3864"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.500 6l-6 6 6 6"></path></svg>Anterior</button><span>Página {{pg}} de {{pgs}}</span><button type="button" onClick="{{next}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #c3cbd8; background: #ffffff; color: #1f3864">Siguiente<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9.500 6l6 6-6 6"></path></svg></button></div>
+</footer>
+</main>
+<sc-if value="{{abierto}}" hint-placeholder-val="{{false}}">
+<aside aria-label="Vista rápida del estudiante" style="position: absolute; top: 0; right: 0; bottom: 0; width: 360px; max-width: 100%; box-sizing: border-box; padding: 24px; background: #ffffff; border-left: 1px solid #d6dbe3; box-shadow: -12px 0 32px rgba(31,56,100,.16); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><div><h2 style="margin: 0 0 8px; font-size: 22px; line-height: 1.2; color: #1f3864">{{sel.name}}</h2><span style="{{sel.catCss}}">{{sel.cat}}</span></div><button type="button" aria-label="Cerrar" onClick="{{cerrar}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 8px; background: #f0f3f8; color: #1f3864; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div><dt style="font-size: 14px; color: #5f6368">Edad</dt><dd style="margin: 0; font-weight: 600; overflow-wrap: anywhere">{{sel.age}} años</dd></div><div><dt style="font-size: 14px; color: #5f6368">Estado</dt><dd style="margin: 0; font-weight: 600; overflow-wrap: anywhere">{{sel.estado}}</dd></div><div><dt style="font-size: 14px; color: #5f6368">Tutor principal</dt><dd style="margin: 0; font-weight: 600; overflow-wrap: anywhere">{{sel.tutor}}</dd></div><div><dt style="font-size: 14px; color: #5f6368">Celular</dt><dd style="margin: 0; font-weight: 600; overflow-wrap: anywhere">{{sel.cel}}</dd></div></dl>
+<div style="padding: 16px; border-radius: 10px; background: #f5f7fa; display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span style="font-size: 14px; color: #4c5157">Pago de diciembre</span><span style="{{sel.payCss}}">{{sel.pay}}</span></div>
+<a href="EstudianteDetalle.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #1f3864; background: #1f3864; color: #ffffff">Abrir ficha completa</a>
+<a href="CobroDetalle.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #c3cbd8; background: #ffffff; color: #1f3864">Ver cobro</a>
+</aside></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+state = { cat: 0, q: '', estado: 'activo', p: 1, sel: null };
+renderVals() {
+const raw = [['Camila Rojas',6,'Marta Rojas',0,1],['Diego Mamani',10,'Luis Mamani',1,1],['Valeria Suárez',14,'Ana Suárez',2,1],['Mateo Flores',5,'Carla Flores',0,1],['Lucía Vargas',11,'Jorge Vargas',0,1],['Samuel Quispe',8,'Rosa Quispe',1,1],['Andrea Molina',13,'Pablo Molina',0,1],['Tomás Rojas',9,'Marta Rojas',0,1],['Emilia Castro',4,'Laura Castro',1,1],['Bruno Aguilar',12,'Elena Aguilar',2,1],['Renata Paz',7,'Hugo Paz',0,1],['Joaquín Vega',16,'Silvia Vega',2,1],['Isabella Ríos',6,'Daniel Ríos',0,1],['Adrián Choque',10,'Julia Choque',0,1],['Martina Salas',15,'Óscar Salas',1,1],['Gael Ortiz',5,'Paola Ortiz',0,1],['Sofía Peña',8,'Iván Peña',0,1],['Nicolás Lima',14,'Teresa Lima',0,1],['Abril Méndez',7,'Raúl Méndez',1,1],['Leonardo Cruz',12,'Nora Cruz',0,1],['Julieta Soria',4,'Inés Soria',0,1],['Franco Arce',13,'Mario Arce',0,1],['Daniela Rocha',9,'Olga Rocha',3,0],['Ignacio Luna',6,'Saúl Luna',3,0]];
+const chip = 'display: inline-block; padding: 4px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; ';
+const C = { 1: 'border-radius: 6px; background: #dff3f0; color: #0b574e', 2: 'border-radius: 6px; background: #ece9fb; color: #46368f', 3: 'border-radius: 6px; background: #fbe6ee; color: #86264f' };
+const PAY = [['Pagado', '#e4f3e5', '#1f5c24'], ['Pendiente', '#fdf0dc', '#7a4700'], ['Por revisar', '#e8eef8', '#1f3864'], ['Anulado', '#eceff3', '#4c5157']];
+const all = raw.map((r, i) => { const c = r[1] < 8 ? 1 : r[1] < 13 ? 2 : 3, y = PAY[r[3]]; const o = { name: r[0], age: r[1], c, cat: 'ODI ' + c, catCss: chip + C[c], tutor: r[2], cel: '7555-01' + String(i + 10), pay: y[0], payCss: chip + 'border-radius: 14px; background: ' + y[1] + '; color: ' + y[2], estado: r[4] ? 'Activo' : 'Retirado' }; o.open = () => this.setState({ sel: o }); return o; });
+const s = this.state, norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const base = all.filter((r) => (!s.estado || r.estado.toLowerCase() === s.estado) && norm(r.name + ' ' + r.tutor).includes(norm(s.q.trim())));
+const list = base.filter((r) => !s.cat || r.c === s.cat);
+const pgs = Math.max(1, Math.ceil(list.length / 8)), pg = Math.min(s.p, pgs), rows = list.slice((pg - 1) * 8, pg * 8);
+const tabs = [0, 1, 2, 3].map((c) => ({ label: c ? 'ODI ' + c : 'Todos', n: base.filter((r) => !c || r.c === c).length, on: s.cat === c, pick: () => this.setState({ cat: c, p: 1 }), css: 'min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid ' + (s.cat === c ? '#1f3864; background: #1f3864; color: #ffffff' : '#c3cbd8; background: #ffffff; color: #1f3864') }));
+return { tabs, rows, pg, pgs, q: s.q, estado: s.estado, vacio: !list.length, sel: s.sel || {}, abierto: !!s.sel,
+resumen: list.length ? 'Del ' + ((pg - 1) * 8 + 1) + ' al ' + ((pg - 1) * 8 + rows.length) + ' de ' + list.length + ' estudiantes. Datos de ejemplo.' : 'Sin resultados',
+setQ: (e) => this.setState({ q: e.target.value, p: 1 }), setEstado: (e) => this.setState({ estado: e.target.value, p: 1 }),
+limpiar: () => this.setState({ q: '', cat: 0, estado: 'activo', p: 1 }), cerrar: () => this.setState({ sel: null }),
+prev: () => this.setState({ p: Math.max(1, pg - 1) }), next: () => this.setState({ p: Math.min(pgs, pg + 1) }) };
+}
+}
+</script>
+</body>
+</html>

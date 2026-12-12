@@ -107,6 +107,9 @@ La carpeta `.claude/worktrees/` está en `.gitignore`. Un worktree no comparte `
 4. Settings → Branches → agregar reglas de protección para `main` y `develop`: exigir Pull Request y que pase el chequeo `test` del CI (`.github/workflows/ci.yml`).
 5. Antes del primer push, revisar `git ls-files` y confirmar que no aparece `.env`, `data/` ni nada con nombres reales de estudiantes o tutores.
 
+## Integración continua (CI)
+El archivo `.github/workflows/ci.yml` corre `npm ci` y `npm test` con Node 22 en cada push a `main` o `develop` y en cada Pull Request hacia ellas. El resultado aparece en la pestaña Actions y en el propio PR. GitHub Actions se activó en el repositorio el 2026-12-12.
+
 ## Fuera de alcance
 - Despliegue automático al servidor.
 - Firmar commits.

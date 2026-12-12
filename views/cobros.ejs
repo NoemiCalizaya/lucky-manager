@@ -1,0 +1,50 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<div class="barra">
+  <h1>Cobros de <%= periodo %></h1>
+  <form class="filtros" method="get" action="/cobros">
+    <input type="month" name="periodo" value="<%= periodo %>">
+    <select name="estado">
+      <option value="">Todos los estados</option>
+      <% ['pendiente','pagado','anulado'].forEach((e) => { %><option value="<%= e %>" <%= estado === e ? 'selected' : '' %>><%= e %></option><% }) %>
+    </select>
+    <button class="btn" type="submit">Ver</button>
+  </form>
+</div>
+
+<section class="card">
+  <p>
+    Pagados: <strong><%= resumen.pagados %></strong> ·
+    Pendientes: <strong><%= resumen.pendientes %></strong> ·
+    Cobrado: <strong>Bs <%= resumen.cobrado %></strong> ·
+    Por cobrar: <strong>Bs <%= resumen.por_cobrar %></strong>
+  </p>
+  <form method="post" action="/cobros/generar" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="periodo" value="<%= periodo %>">
+    <button class="btn primary" type="submit">Generar cobros del mes</button>
+  </form>
+  <span class="ayuda">Vencimiento: día <%= diaVencimiento %> del mes. Solo se crean cobros para estudiantes activos que aún no tienen uno.</span>
+</section>
+
+<% if (cobros.length === 0) { %>
+  <p class="card muted">No hay cobros para este periodo. Use «Generar cobros del mes».</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Estudiante</th><th>Categoría</th><th>Monto (Bs)</th><th>Vence</th><th>Referencia</th><th>Estado</th></tr></thead>
+  <tbody>
+  <% cobros.forEach((c) => { %>
+    <tr class="<%= c.estado_estudiante === 'retirado' ? 'retirado' : '' %>">
+      <td><a href="/cobros/<%= c.id %>"><%= c.nombres %></a></td>
+      <td><span class="cat"><%= c.categoria_codigo %></span></td>
+      <td><%= c.monto %></td>
+      <td><%= c.vencimiento %></td>
+      <td><code><%= c.referencia %></code></td>
+      <td><span class="badge <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

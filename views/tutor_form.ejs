@@ -1,0 +1,16 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1><%= title %></h1>
+<form method="post" action="<%= action %>" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="grid">
+    <%- include('partials/campo', { name: 'nombre', label: 'Nombre completo', required: true, v, errors, wide: true }) %>
+    <%- include('partials/campo', { name: 'documento', label: 'Documento de identidad', v, errors }) %>
+    <%- include('partials/campo', { name: 'celular', label: 'Celular', required: true, v, errors }) %>
+    <%- include('partials/campo', { name: 'correo', label: 'Correo', type: 'email', v, errors }) %>
+  </div>
+  <div class="acciones">
+    <a class="btn" href="/tutores">Cancelar</a>
+    <button class="btn primary" type="submit">Guardar</button>
+  </div>
+</form>
+<%- include('partials/footer') %>

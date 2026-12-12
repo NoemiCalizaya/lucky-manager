@@ -1,0 +1,61 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1><%= title %></h1>
+<% const catOpts = [{ value: '', label: 'Automática (según la edad)' }].concat(categorias.map((c) => ({ value: c.codigo, label: `${c.nombre} (${c.edad_min}–${c.edad_max} años)` }))); %>
+<% const sel = v.categoria_sel !== undefined ? v.categoria_sel : v.categoria_codigo; %>
+<form method="post" action="<%= action %>" class="card form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <fieldset>
+    <legend>Datos del estudiante</legend>
+    <div class="grid">
+      <%- include('partials/campo', { name: 'nombres', label: 'Nombres y apellidos', required: true, v, errors, wide: true }) %>
+      <%- include('partials/campo', { name: 'fecha_nacimiento', label: 'Fecha de nacimiento', type: 'date', required: true, v, errors }) %>
+      <%- include('partials/campo', { name: 'documento', label: 'Documento de identidad (opcional)', v, errors }) %>
+      <%- include('partials/campo', { name: 'colegio_curso', label: 'Colegio y curso', v, errors }) %>
+      <%- include('partials/campo', { name: 'nivel_ingles', label: 'Nivel de inglés previo', type: 'select', v, errors, options: [{ value: '', label: '—' }, { value: 'ninguno', label: 'Ninguno' }, { value: 'basico', label: 'Básico' }, { value: 'intermedio', label: 'Intermedio' }] }) %>
+      <%- include('partials/campo', { name: 'descuento_pct', label: 'Descuento (%) por hermanos o beca', type: 'number', v: { descuento_pct: v.descuento_pct ?? 0 }, errors, extra: 'min="0" max="100"' }) %>
+      <% if (can('estudiantes.categoria')) { %>
+        <%- include('partials/campo', { name: 'categoria_codigo', label: 'Categoría (corrección manual)', type: 'select', v: { categoria_codigo: sel }, errors, options: catOpts }) %>
+      <% } %>
+      <% if (!isNew) { %>
+        <%- include('partials/campo', { name: 'estado', label: 'Estado', type: 'select', v, errors, options: [{ value: 'activo', label: 'Activo' }, { value: 'retirado', label: 'Retirado' }] }) %>
+      <% } %>
+    </div>
+    <p class="ayuda">La categoría ODI se calcula sola a partir de la fecha de nacimiento. Edades fuera de rango no se pueden registrar.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Salud y contacto de emergencia</legend>
+    <div class="grid">
+      <%- include('partials/campo', { name: 'alergias_medicas', label: 'Alergias o condición médica (acceso restringido)', type: 'textarea', v, errors, wide: true }) %>
+      <%- include('partials/campo', { name: 'contacto_emergencia_nombre', label: 'Contacto de emergencia: nombre', required: true, v, errors }) %>
+      <%- include('partials/campo', { name: 'contacto_emergencia_celular', label: 'Contacto de emergencia: celular', required: true, v, errors }) %>
+    </div>
+  </fieldset>
+
+  <% if (isNew) { %>
+  <fieldset>
+    <legend>Padre, madre o tutor principal</legend>
+    <p class="ayuda">Puede agregar más tutores después desde la ficha del estudiante.</p>
+    <div class="grid">
+      <%- include('partials/campo', { name: 't_nombre', label: 'Nombre del tutor', required: true, v: t, errors }) %>
+      <%- include('partials/campo', { name: 't_documento', label: 'Documento del tutor', v: t, errors }) %>
+      <%- include('partials/campo', { name: 't_celular', label: 'Celular', required: true, v: t, errors }) %>
+      <%- include('partials/campo', { name: 't_correo', label: 'Correo', type: 'email', v: t, errors }) %>
+      <%- include('partials/campo', { name: 't_parentesco', label: 'Parentesco', required: true, v: t, errors, extra: 'placeholder="madre, padre, tío…"' }) %>
+      <%- include('partials/campo', { name: 't_responsable', label: 'Es quien paga la mensualidad', type: 'checkbox', v: { t_responsable: t.t_responsable ?? 'on' }, errors }) %>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Autorización</legend>
+    <%- include('partials/campo', { name: 'consentimiento', label: 'El tutor autoriza el uso de los datos del estudiante y de su imagen para la gestión académica', type: 'checkbox', v, errors, wide: true }) %>
+  </fieldset>
+  <% } %>
+
+  <div class="acciones">
+    <a class="btn" href="<%= isNew ? '/estudiantes' : '/estudiantes/' + v.id %>">Cancelar</a>
+    <button class="btn primary" type="submit">Guardar</button>
+  </div>
+</form>
+<%- include('partials/footer') %>

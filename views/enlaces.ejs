@@ -1,0 +1,43 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Enlaces de inscripción (QR para padres)</h1>
+<p class="muted">Cada enlace lleva a un formulario público. Lo que envían los padres queda como solicitud pendiente hasta que usted la apruebe en «Solicitudes».</p>
+
+<section class="card">
+  <h2>Crear un enlace nuevo</h2>
+  <form method="post" action="/enlaces" class="filtros">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input name="etiqueta" placeholder="Etiqueta, p. ej. Inscripciones enero 2027" required style="min-width:320px">
+    <label>Vigencia (días) <input type="number" name="dias" value="<%= dias %>" min="1" max="365" style="min-width:90px"></label>
+    <button class="btn primary" type="submit">Crear enlace y QR</button>
+  </form>
+</section>
+
+<% if (enlaces.length === 0) { %>
+  <p class="card muted">Todavía no hay enlaces.</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Etiqueta</th><th>Vence</th><th>Estado</th><th>Solicitudes</th><th></th></tr></thead>
+  <tbody>
+  <% enlaces.forEach((e) => { %>
+    <tr>
+      <td><%= e.etiqueta %></td>
+      <td><%= e.expira_at %></td>
+      <td><span class="badge <%= e.vigente ? 'ok' : 'muted-badge' %>"><%= e.vigente ? 'Activo' : (e.activo ? 'Vencido' : 'Desactivado') %></span></td>
+      <td><a href="/solicitudes?estado=pendiente"><%= e.solicitudes %></a></td>
+      <td class="acciones">
+        <a href="/enlaces/<%= e.id %>/qr">Ver QR</a>
+        <% if (e.activo) { %>
+        <form method="post" action="/enlaces/<%= e.id %>/desactivar" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="link danger" type="submit">Desactivar</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header', { title, user: null }) %>
+<section class="card login">
+  <h1>Lucky Manager</h1>
+  <p class="muted">Ingrese con su usuario del sistema.</p>
+  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+  <form method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo"><span>Usuario</span><input name="username" value="<%= username %>" required autofocus autocomplete="username"></label>
+    <label class="campo"><span>Contraseña</span><input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn primary">Ingresar</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

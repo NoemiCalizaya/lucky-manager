@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Lucky Manager</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<% if (user) { %>
+  <header class="top">
+    <a class="brand" href="/estudiantes">Lucky Manager</a>
+    <nav>
+      <a href="/estudiantes">Estudiantes</a>
+      <% if (can('estudiantes.editar')) { %><a href="/solicitudes">Solicitudes</a><a href="/enlaces">QR de inscripción</a><% } %>
+      <% if (can('tutores.gestionar')) { %><a href="/tutores">Tutores</a><% } %>
+      <% if (can('cobros.gestionar')) { %><a href="/cobros">Cobros</a><% } %>
+      <% if (can('pagos.revisar')) { %><a href="/pagos/revision">Revisión de pagos</a><% } %>
+      <% if (can('reportes.ver')) { %><a href="/reportes">Reportes</a><% } %>
+      <% if (can('configuracion.editar')) { %><a href="/configuracion">Configuración</a><% } %>
+      <% if (can('auditoria.ver')) { %><a href="/auditoria">Auditoría</a><% } %>
+    </nav>
+    <span class="who"><%= user.nombre %> · <%= user.rol %></span>
+    <form method="post" action="/logout" class="inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="link" type="submit">Salir</button>
+    </form>
+  </header>
+<% } %>
+<main>
+  <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

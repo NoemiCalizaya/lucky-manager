@@ -1,0 +1,15 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<div class="barra">
+  <h1>QR: <%= enlace.etiqueta %></h1>
+  <div class="acciones">
+    <button class="btn" type="button" onclick="window.print()">Imprimir</button>
+    <a class="btn" href="/enlaces">Volver a enlaces</a>
+  </div>
+</div>
+<section class="card qr-pagina">
+  <div class="qr"><%- qrSvg %></div>
+  <p>Los padres escanean el código con el celular, completan el formulario y la academia lo aprueba.</p>
+  <p class="muted">Enlace: <code><%= url %></code></p>
+  <p class="ayuda">Vence el <%= enlace.expira_at %>. El QR solo funciona desde internet si la academia tiene PUBLIC_URL configurado con HTTPS.</p>
+</section>
+<%- include('partials/footer') %>

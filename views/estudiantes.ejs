@@ -1,0 +1,66 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%
+  const qs = (over) => {
+    const p = new URLSearchParams({ categoria: filtros.categoria, q: filtros.q, estado: filtros.estado, ...over });
+    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
+    const s = p.toString();
+    return s ? '?' + s : '';
+  };
+  const pagoBadge = (e) => e.pago_mes === 'pagado' ? ['ok', 'Pagado'] : e.pago_mes === 'pendiente' ? ['warn', 'Pendiente'] : ['muted-badge', 'Sin cobro'];
+%>
+<div class="barra">
+  <h1>Estudiantes <span class="muted">(<%= total %>)</span></h1>
+  <div class="acciones">
+    <% if (can('exportar')) { %><a class="btn" href="/estudiantes/exportar.csv<%= qs({ page: undefined }) %>">Exportar a Excel</a><% } %>
+    <% if (can('estudiantes.editar')) { %><a class="btn primary" href="/estudiantes/nuevo">Nuevo estudiante</a><% } %>
+  </div>
+</div>
+
+<nav class="tabs">
+  <a class="<%= !filtros.categoria ? 'activa' : '' %>" href="/estudiantes<%= qs({ categoria: '', page: undefined }) %>">Todos</a>
+  <% categorias.forEach((c) => { %>
+    <a class="<%= filtros.categoria === c.codigo ? 'activa' : '' %>" href="/estudiantes<%= qs({ categoria: c.codigo, page: undefined }) %>"><%= c.nombre %> <span class="muted">(<%= c.edad_min %>–<%= c.edad_max %> años)</span></a>
+  <% }) %>
+</nav>
+
+<form class="filtros" method="get" action="/estudiantes">
+  <input type="hidden" name="categoria" value="<%= filtros.categoria %>">
+  <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nombre o documento">
+  <select name="estado">
+    <option value="">Activos y retirados</option>
+    <option value="activo" <%= filtros.estado === 'activo' ? 'selected' : '' %>>Solo activos</option>
+    <option value="retirado" <%= filtros.estado === 'retirado' ? 'selected' : '' %>>Solo retirados</option>
+  </select>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+
+<% if (rows.length === 0) { %>
+  <p class="card muted">No hay estudiantes con estos filtros.</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead>
+    <tr><th>Nombre</th><th>Edad</th><th>Categoría</th><th>Tutor principal</th><th>Celular</th><th>Pago del mes</th><th>Estado</th></tr>
+  </thead>
+  <tbody>
+  <% rows.forEach((e) => { const b = pagoBadge(e); %>
+    <tr class="<%= e.estado === 'retirado' ? 'retirado' : '' %>">
+      <td><a href="/estudiantes/<%= e.id %>"><%= e.nombres %></a></td>
+      <td><%= e.edad %></td>
+      <td><span class="cat"><%= e.categoria_codigo %></span><% if (e.categoria_manual) { %> <small class="muted" title="Corregida a mano">(manual)</small><% } %></td>
+      <td><%= e.tutor_nombre || '—' %></td>
+      <td><%= e.tutor_celular || '—' %></td>
+      <td><span class="badge <%= b[0] %>"><%= b[1] %></span></td>
+      <td><%= e.estado === 'activo' ? 'Activo' : 'Retirado' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<nav class="paginacion">
+  <% if (page > 1) { %><a href="/estudiantes<%= qs({ page: page - 1 }) %>">← Anterior</a><% } %>
+  <span>Página <%= page %> de <%= totalPaginas %></span>
+  <% if (page < totalPaginas) { %><a href="/estudiantes<%= qs({ page: page + 1 }) %>">Siguiente →</a><% } %>
+</nav>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,21 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Auditoría</h1>
+<p class="muted">Últimos 300 movimientos. Los datos médicos no se guardan aquí, solo los nombres de los campos cambiados.</p>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>ID</th><th>Detalle</th></tr></thead>
+  <tbody>
+  <% registros.forEach((r) => { %>
+    <tr>
+      <td><%= r.created_at %></td>
+      <td><%= r.usuario %></td>
+      <td><%= r.accion %></td>
+      <td><%= r.entidad %></td>
+      <td><%= r.entidad_id || '—' %></td>
+      <td><small><%= r.detalle || '' %></small></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/footer') %>

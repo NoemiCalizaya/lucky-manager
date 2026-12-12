@@ -1,0 +1,25 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Avisos del banco que requieren revisión</h1>
+<p class="muted">Aquí aparecen avisos que no se aplicaron automáticamente: referencia desconocida, monto distinto al cobro, cobro ya pagado o anulado. Los avisos aplicados y duplicados no se muestran.</p>
+<% if (notificaciones.length === 0) { %>
+  <p class="card muted">No hay avisos pendientes de revisión.</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Recibido</th><th>Evento</th><th>Referencia</th><th>Monto</th><th>Resultado</th><th>Pagador (dato adicional)</th></tr></thead>
+  <tbody>
+  <% notificaciones.forEach((n) => { %>
+    <tr>
+      <td><%= n.recibido_at %></td>
+      <td><code><%= n.evento_id %></code></td>
+      <td><code><%= n.referencia %></code></td>
+      <td><%= n.monto %></td>
+      <td><span class="badge warn"><%= n.resultado %></span></td>
+      <td><%= n.pagador_nombre || '—' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

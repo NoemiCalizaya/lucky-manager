@@ -1,0 +1,59 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<% const d = s.datos; const est = d.estudiante; const tut = d.tutor; %>
+<div class="barra">
+  <h1><%= s.nombres %></h1>
+  <div class="acciones"><a class="btn" href="/solicitudes?estado=<%= s.estado %>">Volver</a></div>
+</div>
+
+<section class="card datos">
+  <div><span class="muted">Estado</span><strong><%= s.estado %></strong></div>
+  <div><span class="muted">Fecha de nacimiento</span><strong><%= s.fecha_nacimiento %> (<%= edad %> años)</strong></div>
+  <div><span class="muted">Categoría sugerida</span><strong><span class="cat"><%= s.categoria_codigo %></span></strong></div>
+  <div><span class="muted">Documento</span><strong><%= est.documento || '—' %></strong></div>
+  <div><span class="muted">Colegio y curso</span><strong><%= est.colegio_curso || '—' %></strong></div>
+  <div><span class="muted">Nivel de inglés</span><strong><%= est.nivel_ingles || '—' %></strong></div>
+  <div class="ancho"><span class="muted">Alergias o condición médica</span><strong><%= est.alergias_medicas || 'Ninguna indicada' %></strong></div>
+  <div><span class="muted">Contacto de emergencia</span><strong><%= est.contacto_emergencia_nombre %> · <%= est.contacto_emergencia_celular %></strong></div>
+  <div><span class="muted">Autorización registrada</span><strong><%= d.consentimiento_at %></strong></div>
+</section>
+
+<section class="card">
+  <h2>Padre, madre o tutor</h2>
+  <p><strong><%= tut.nombre %></strong> · <%= d.parentesco %> · <%= tut.celular %> <%= tut.correo ? '· ' + tut.correo : '' %> <%= tut.documento ? '· CI ' + tut.documento : '' %></p>
+  <p class="ayuda">Verifique la identidad del tutor y los documentos antes de aprobar.</p>
+</section>
+
+<% if (s.estado === 'pendiente') { %>
+<section class="card">
+  <h2>Aprobar</h2>
+  <p class="ayuda">Al aprobar se crea el estudiante y su tutor. Recién entonces se podrán generar sus cobros.</p>
+  <form method="post" action="/solicitudes/<%= s.id %>/aprobar" class="filtros" onsubmit="return confirm('¿Aprobar esta inscripción y crear el estudiante?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (canOverride) { %>
+    <label>Categoría (dejar vacío para automática)
+      <select name="categoria_codigo">
+        <option value="">Automática (<%= s.categoria_codigo %>)</option>
+        <% categorias.forEach((c) => { %><option value="<%= c.codigo %>"><%= c.nombre %></option><% }) %>
+      </select>
+    </label>
+    <% } %>
+    <button class="btn primary" type="submit">Aprobar y registrar estudiante</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Rechazar</h2>
+  <form method="post" action="/solicitudes/<%= s.id %>/rechazar" class="filtros">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input name="motivo" placeholder="Motivo (visible solo para la academia)" required style="min-width:360px">
+    <button class="btn" type="submit">Rechazar</button>
+  </form>
+</section>
+<% } else { %>
+<section class="card">
+  <p>Esta solicitud está <strong><%= s.estado %></strong>.
+    <% if (s.estudiante_id) { %> <a href="/estudiantes/<%= s.estudiante_id %>">Ver estudiante</a><% } %>
+    <% if (s.motivo_rechazo) { %> Motivo: <%= s.motivo_rechazo %><% } %></p>
+</section>
+<% } %>
+<%- include('partials/footer') %>

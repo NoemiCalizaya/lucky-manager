@@ -1,0 +1,63 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<div class="barra">
+  <h1>Reportes de <%= periodo %></h1>
+  <form class="filtros" method="get" action="/reportes">
+    <input type="month" name="periodo" value="<%= periodo %>">
+    <button class="btn" type="submit">Ver</button>
+  </form>
+</div>
+
+<section class="cifras">
+  <div class="card"><span class="muted">Cobrado</span><strong>Bs <%= resumen.cobrado %></strong></div>
+  <div class="card"><span class="muted">Por cobrar</span><strong>Bs <%= resumen.por_cobrar %></strong></div>
+  <div class="card"><span class="muted">Pagados</span><strong><%= resumen.pagados %> de <%= resumen.total %></strong></div>
+  <div class="card"><span class="muted">Morosos (vencidos)</span><strong><%= morosos.length %></strong></div>
+</section>
+
+<section class="card">
+  <h2>Ingresos por categoría</h2>
+  <% if (ingresosPorCategoria.length === 0) { %><p class="muted">Sin pagos en este periodo.</p><% } else { %>
+  <table>
+    <thead><tr><th>Categoría</th><th>Pagos</th><th>Monto (Bs)</th></tr></thead>
+    <tbody>
+    <% ingresosPorCategoria.forEach((i) => { %>
+      <tr><td><%= i.categoria_codigo %></td><td><%= i.pagos %></td><td><%= i.monto %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Estudiantes activos por categoría</h2>
+  <table>
+    <thead><tr><th>Categoría</th><th>Edades</th><th>Activos</th></tr></thead>
+    <tbody>
+    <% estudiantesPorCategoria.forEach((e) => { %>
+      <tr><td><%= e.nombre %></td><td><%= e.codigo %></td><td><%= e.total %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Morosos (cobro vencido y sin pagar)</h2>
+  <% if (morosos.length === 0) { %><p class="muted">No hay morosos en este periodo.</p><% } else { %>
+  <table>
+    <thead><tr><th>Estudiante</th><th>Categoría</th><th>Mes</th><th>Vencimiento</th><th>Monto (Bs)</th><th>Responsable de pago</th></tr></thead>
+    <tbody>
+    <% morosos.forEach((m) => { %>
+      <tr>
+        <td><a href="/cobros/<%= m.id %>"><%= m.nombres %></a></td>
+        <td><%= m.categoria_codigo %></td>
+        <td><%= m.periodo %></td>
+        <td><%= m.vencimiento %></td>
+        <td><%= m.monto %></td>
+        <td><%= m.tutor ? `${m.tutor} · ${m.tutor_celular}` : '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

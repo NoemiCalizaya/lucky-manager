@@ -1,0 +1,25 @@
+<%
+  const errs = locals.errors || {};
+  const err = errs[name];
+  const data = locals.v || {};
+  const val = data[name] ?? '';
+  const opts = locals.options || [];
+  const kind = locals.type || 'text';
+  const clase = locals.wide ? 'campo ancho' : 'campo';
+%><label class="<%= clase %><%= err ? ' con-error' : '' %>">
+  <span><%= label %><% if (locals.required) { %> <em>*</em><% } %></span>
+  <% if (kind === 'textarea') { %>
+    <textarea name="<%= name %>" rows="2"><%= val %></textarea>
+  <% } else if (kind === 'select') { %>
+    <select name="<%= name %>">
+      <% opts.forEach((o) => { %>
+        <option value="<%= o.value %>" <%= String(val) === String(o.value) ? 'selected' : '' %>><%= o.label %></option>
+      <% }) %>
+    </select>
+  <% } else if (kind === 'checkbox') { %>
+    <input type="checkbox" name="<%= name %>" <%= (val && val !== '0') ? 'checked' : '' %>>
+  <% } else { %>
+    <input type="<%= kind %>" name="<%= name %>" value="<%= val %>"<%= locals.required ? ' required' : '' %><%= locals.extra ? ' ' + locals.extra : '' %>>
+  <% } %>
+  <% if (err) { %><small class="error"><%= err %></small><% } %>
+</label>

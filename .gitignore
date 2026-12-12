@@ -1,0 +1,15 @@
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+
+# Estado local de Claude Code y worktrees de agentes
+.claude/settings.local.json
+.claude/ctx-guard/
+.claude/worktrees/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,96 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<% const s = student; %>
+<div class="barra">
+  <h1><%= s.nombres %></h1>
+  <div class="acciones">
+    <% if (can('estudiantes.editar')) { %><a class="btn" href="/estudiantes/<%= s.id %>/editar">Editar</a><% } %>
+    <a class="btn" href="/estudiantes">Volver al listado</a>
+  </div>
+</div>
+
+<section class="card datos">
+  <div><span class="muted">Edad</span><strong><%= edad %> años</strong></div>
+  <div><span class="muted">Categoría</span><strong><span class="cat"><%= s.categoria_codigo %></span><% if (s.categoria_manual) { %> <small class="muted">(corregida a mano)</small><% } %></strong></div>
+  <div><span class="muted">Fecha de nacimiento</span><strong><%= s.fecha_nacimiento %></strong></div>
+  <div><span class="muted">Estado</span><strong><%= s.estado === 'activo' ? 'Activo' : 'Retirado' %></strong></div>
+  <div><span class="muted">Documento</span><strong><%= s.documento || '—' %></strong></div>
+  <div><span class="muted">Colegio y curso</span><strong><%= s.colegio_curso || '—' %></strong></div>
+  <div><span class="muted">Nivel de inglés previo</span><strong><%= s.nivel_ingles || '—' %></strong></div>
+  <div><span class="muted">Descuento</span><strong><%= s.descuento_pct %>%</strong></div>
+  <% if (can('estudiantes.sensibles')) { %>
+    <div class="ancho"><span class="muted">Alergias o condición médica</span><strong><%= s.alergias_medicas || 'Ninguna registrada' %></strong></div>
+    <div><span class="muted">Contacto de emergencia</span><strong><%= s.contacto_emergencia_nombre %> · <%= s.contacto_emergencia_celular %></strong></div>
+  <% } %>
+</section>
+
+<% if (can('estudiantes.sensibles')) { %>
+<section class="card">
+  <div class="barra"><h2>Tutores</h2></div>
+  <% if (tutores.length === 0) { %><p class="muted">Sin tutores registrados.</p><% } %>
+  <table>
+    <thead><tr><th>Nombre</th><th>Parentesco</th><th>Celular</th><th>Correo</th><th>Pago</th><% if (can('tutores.gestionar')) { %><th></th><% } %></tr></thead>
+    <tbody>
+    <% tutores.forEach((t) => { %>
+      <tr>
+        <td><%= t.nombre %></td>
+        <td><%= t.parentesco %></td>
+        <td><%= t.celular %></td>
+        <td><%= t.correo || '—' %></td>
+        <td><%= t.responsable_pago ? 'Responsable de pago' : '—' %></td>
+        <% if (can('tutores.gestionar')) { %>
+        <td>
+          <form method="post" action="/estudiantes/<%= s.id %>/tutores/<%= t.id %>/quitar" class="inline" onsubmit="return confirm('¿Quitar a este tutor del estudiante?')">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="link danger" type="submit">Quitar</button>
+          </form>
+        </td>
+        <% } %>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+
+  <% if (can('tutores.gestionar')) { %>
+  <details class="agregar">
+    <summary>Agregar tutor</summary>
+    <form method="post" action="/estudiantes/<%= s.id %>/tutores" class="form grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="campo"><span>Tutor existente (opcional)</span>
+        <select name="tutor_id">
+          <option value="">— Nuevo tutor —</option>
+          <% todosTutores.forEach((t) => { %><option value="<%= t.id %>"><%= t.nombre %> · <%= t.celular %></option><% }) %>
+        </select>
+      </label>
+      <label class="campo"><span>Parentesco</span><input name="parentesco" required placeholder="madre, padre, tío…"></label>
+      <label class="campo"><span>Nombre (si es nuevo)</span><input name="nombre"></label>
+      <label class="campo"><span>Celular (si es nuevo)</span><input name="celular"></label>
+      <label class="campo"><span>Correo (si es nuevo)</span><input name="correo" type="email"></label>
+      <label class="campo"><span>Documento (si es nuevo)</span><input name="documento"></label>
+      <label class="campo check"><input type="checkbox" name="responsable"> <span>Es quien paga la mensualidad</span></label>
+      <div class="acciones"><button class="btn primary" type="submit">Vincular</button></div>
+    </form>
+  </details>
+  <% } %>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>Cobros recientes</h2>
+  <% if (cobros.length === 0) { %><p class="muted">Aún no hay cobros.</p><% } else { %>
+  <table>
+    <thead><tr><th>Mes</th><th>Monto (Bs)</th><th>Vence</th><th>Estado</th><th>Método</th></tr></thead>
+    <tbody>
+    <% cobros.forEach((c) => { %>
+      <tr>
+        <td><a href="/cobros/<%= c.id %>"><%= c.periodo %></a></td>
+        <td><%= c.monto %></td>
+        <td><%= c.vencimiento %></td>
+        <td><span class="badge <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></td>
+        <td><%= c.metodo_pago || '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

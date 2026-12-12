@@ -1,0 +1,44 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Configuración</h1>
+
+<section class="card">
+  <h2>Categorías ODI</h2>
+  <p class="ayuda">Los rangos de edad y los montos son configurables. Los rangos no pueden cruzarse entre sí.</p>
+  <% categorias.forEach((c) => { %>
+    <form method="post" action="/configuracion/categorias/<%= encodeURIComponent(c.codigo) %>" class="fila-config">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <strong class="cat"><%= c.nombre %></strong>
+      <label>Edad mín. <input type="number" name="edad_min" value="<%= c.edad_min %>" min="1" max="99" required></label>
+      <label>Edad máx. <input type="number" name="edad_max" value="<%= c.edad_max %>" min="1" max="99" required></label>
+      <label>Monto base (Bs) <input type="number" name="monto_base" value="<%= c.monto_base %>" min="0" required></label>
+      <button class="btn" type="submit">Guardar</button>
+    </form>
+  <% }) %>
+</section>
+
+<section class="card">
+  <h2>General</h2>
+  <form method="post" action="/configuracion/general" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo"><span>Fecha de referencia para calcular la edad</span>
+      <select name="referencia_edad">
+        <option value="registro" <%= general.referencia_edad === 'registro' ? 'selected' : '' %>>Día del registro</option>
+        <option value="inicio_anio" <%= general.referencia_edad === 'inicio_anio' ? 'selected' : '' %>>1 de enero del año en curso</option>
+      </select>
+    </label>
+    <label class="campo"><span>Día de vencimiento de la mensualidad (1 a 28)</span>
+      <input type="number" name="dia_vencimiento" value="<%= general.dia_vencimiento %>" min="1" max="28" required>
+    </label>
+    <div class="acciones"><button class="btn primary" type="submit">Guardar configuración</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Recalcular categorías</h2>
+  <p class="ayuda">Vuelve a calcular la categoría automática de todos los estudiantes según la fecha de referencia. Las categorías corregidas a mano no cambian. Úselo al inicio de cada periodo.</p>
+  <form method="post" action="/configuracion/recalcular" class="inline" onsubmit="return confirm('¿Recalcular las categorías automáticas de todos los estudiantes?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn" type="submit">Recalcular categorías</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

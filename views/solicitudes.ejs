@@ -1,0 +1,29 @@
+<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<h1>Solicitudes de inscripción</h1>
+<nav class="tabs">
+  <% ['pendiente','aprobada','rechazada'].forEach((e) => { %>
+    <a class="<%= estado === e ? 'activa' : '' %>" href="/solicitudes?estado=<%= e %>"><%= e %></a>
+  <% }) %>
+</nav>
+<% if (solicitudes.length === 0) { %>
+  <p class="card muted">No hay solicitudes <%= estado %>s.</p>
+<% } else { %>
+<div class="tabla-wrap">
+<table>
+  <thead><tr><th>Recibida</th><th>Nombre</th><th>Edad</th><th>Categoría sugerida</th><th>Enlace</th><th></th></tr></thead>
+  <tbody>
+  <% solicitudes.forEach((s) => { %>
+    <tr>
+      <td><%= s.created_at %></td>
+      <td><%= s.nombres %></td>
+      <td><%= s.edad %></td>
+      <td><span class="cat"><%= s.categoria_codigo %></span></td>
+      <td><%= s.enlace || '—' %></td>
+      <td><a href="/solicitudes/<%= s.id %>">Revisar</a><% if (s.estudiante_id) { %> · <a href="/estudiantes/<%= s.estudiante_id %>">Ver estudiante</a><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

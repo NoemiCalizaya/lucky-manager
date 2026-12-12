@@ -1,0 +1,7 @@
+<%- include('partials/header', { title, user: locals.user || null }) %>
+<section class="card">
+  <h1><%= status %></h1>
+  <p><%= message %></p>
+  <p><a href="/estudiantes">Volver al inicio</a></p>
+</section>
+<%- include('partials/footer') %>

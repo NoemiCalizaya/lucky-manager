@@ -1,0 +1,57 @@
+<%- include('partials/header', { title, user: null, flash: null, csrfToken }) %>
+<% if (!enlace) { %>
+  <section class="card login">
+    <h1>Enlace no disponible</h1>
+    <p>Este enlace de inscripción venció o fue desactivado. Pida un enlace nuevo en la recepción de Lucky Academia de Inglés.</p>
+  </section>
+<% } else { %>
+  <h1>Inscripción · Lucky Academia de Inglés</h1>
+  <p class="muted">Complete los datos del estudiante y del tutor. La academia revisará la solicitud antes de confirmar la inscripción.</p>
+  <% if (typeof aviso !== 'undefined' && aviso) { %><div class="flash error"><%= aviso %></div><% } %>
+  <form method="post" action="/registro/<%= enlace.token %>" class="card form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <!-- Campo trampa: debe quedar vacío. Los humanos no lo ven. -->
+    <div class="hp" aria-hidden="true"><label>No llene este campo <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset>
+      <legend>Datos del estudiante</legend>
+      <div class="grid">
+        <%- include('partials/campo', { name: 'nombres', label: 'Nombres y apellidos', required: true, v, errors, wide: true }) %>
+        <%- include('partials/campo', { name: 'fecha_nacimiento', label: 'Fecha de nacimiento', type: 'date', required: true, v, errors }) %>
+        <%- include('partials/campo', { name: 'documento', label: 'Documento de identidad (si tiene)', v, errors }) %>
+        <%- include('partials/campo', { name: 'colegio_curso', label: 'Colegio y curso', v, errors }) %>
+        <%- include('partials/campo', { name: 'nivel_ingles', label: 'Nivel de inglés previo', type: 'select', v, errors, options: [{ value: '', label: '—' }, { value: 'ninguno', label: 'Ninguno' }, { value: 'basico', label: 'Básico' }, { value: 'intermedio', label: 'Intermedio' }] }) %>
+        <%- include('partials/campo', { name: 'alergias_medicas', label: 'Alergias o condición médica (solo lo ve la secretaría)', type: 'textarea', v, errors, wide: true }) %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Padre, madre o tutor</legend>
+      <div class="grid">
+        <%- include('partials/campo', { name: 't_nombre', label: 'Nombre completo', required: true, v: t, errors }) %>
+        <%- include('partials/campo', { name: 't_parentesco', label: 'Parentesco', required: true, v: t, errors, extra: 'placeholder="madre, padre, tío…"' }) %>
+        <%- include('partials/campo', { name: 't_celular', label: 'Celular', required: true, v: t, errors }) %>
+        <%- include('partials/campo', { name: 't_correo', label: 'Correo', type: 'email', v: t, errors }) %>
+        <%- include('partials/campo', { name: 't_documento', label: 'Documento de identidad', v: t, errors }) %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contacto de emergencia</legend>
+      <div class="grid">
+        <%- include('partials/campo', { name: 'contacto_emergencia_nombre', label: 'Nombre', required: true, v, errors }) %>
+        <%- include('partials/campo', { name: 'contacto_emergencia_celular', label: 'Celular', required: true, v, errors }) %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Autorización</legend>
+      <%- include('partials/campo', { name: 'consentimiento', label: 'Autorizo a Lucky Academia de Inglés a usar los datos del estudiante para su gestión académica y de pagos, y el uso de su imagen en actividades de la academia.', type: 'checkbox', v, errors, wide: true }) %>
+    </fieldset>
+
+    <div class="acciones">
+      <button class="btn primary" type="submit">Enviar solicitud</button>
+    </div>
+  </form>
+<% } %>
+<%- include('partials/footer') %>

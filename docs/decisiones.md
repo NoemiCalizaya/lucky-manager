@@ -83,6 +83,18 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 
 ---
 
+### T13 · El `implementer` hace la UI y la comprueba en el navegador (2026-12-12)
+- **Decisión:** `implementer` tiene reglas de UI en su definición y las herramientas del navegador de Playwright para ver sus pantallas, con una base temporal y datos inventados. No se crea un agente aparte para la UI. Para lo visual sigue las maquetas de `docs/diseno/ui-nueva/`; las maquetas no autorizan por sí solas funciones ni datos nuevos.
+- **Motivo:** podía editar `views/` y `public/`, pero no veía el resultado ni tenía reglas de estilo, móvil o accesibilidad.
+- **Consecuencias:** cada PC necesita el servidor MCP `playwright` configurado; no viene en el repositorio. Las capturas quedan en `.playwright-mcp/` (ignorada por git). `reviewer` sigue sin revisar aspectos visuales.
+- **Revisable:** sí.
+
+### T14 · UI nueva por fases, sin tocar `src/` (2026-12-12)
+- **Decisión:** el diseño de `docs/diseno/ui-nueva/` se aplica solo en `views/` y `public/styles.css`, por fases. El menú móvil usa el atributo `popover` y los datos médicos usan `<details>`, sin JavaScript nuevo. Cada vista indica su sección al menú (`seccion`). Lo omitido está en [specs/ui-nueva.md](specs/ui-nueva.md).
+- **Motivo:** poder revisar el aspecto antes de seguir y no cambiar comportamiento con un rediseño.
+- **Consecuencias:** hasta la fase 2, las pantallas restantes no marcan su sección en el menú.
+- **Revisable:** sí.
+
 ## Negocio
 
 ### N1 · La edad determina la categoría (negocio)
@@ -186,6 +198,10 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 | Tarifa de desarrollo y mantenimiento | Dueña | Estimación: 36 a 55 horas sin Bisa; 51 a 85 con Bisa |
 | ¿El repositorio de GitHub es de la dueña o de la academia (organización)? | Dueña / Lead | Ver T10 y [git-flow.md](git-flow.md); define quién es propietario de `main` |
 | ¿Quién aprueba los Pull Requests si trabaja una sola persona? | Dueña | Propuesta: la dueña, con el CI y el agente `reviewer` como apoyo |
+| UI nueva: añadir los archivos de la fuente Figtree a `public/` | Dueña | El diseño la carga desde Google Fonts; la regla de `implementer` es servirla desde la app. Mientras no estén, se usa Segoe UI o la del sistema |
+| UI nueva: datos y funciones que aparecen en las maquetas y la app no tiene (p. ej. pago del mes y tutor en el listado de estudiantes, vista rápida lateral) | Dueña | No se añaden por el diseño; hay que pedirlos uno a uno, con su spec |
+| **El docente ve nombre y celular del tutor en el listado de estudiantes**, contra «docente sin tutores» | Dueña | Fallo anterior al rediseño; prueba marcada `todo` en `test/ui.test.js`. Spec [ui-nueva.md](specs/ui-nueva.md), pregunta 4 |
+| UI nueva: ¿las alergias quedan ocultas hasta pulsar «Mostrar datos», como en el diseño? | Dueña | En una urgencia es un paso más. Spec [ui-nueva.md](specs/ui-nueva.md), pregunta 2 |
 
 ## Materiales de inglés (fuera del sistema, sesión 2026-12-10)
 

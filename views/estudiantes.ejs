@@ -1,66 +1,79 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'estudiantes' }) %>
 <%
   const qs = (over) => {
-    const p = new URLSearchParams({ categoria: filtros.categoria, q: filtros.q, estado: filtros.estado, ...over });
-    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
+    // Se filtra antes de construir la URL: URLSearchParams escribiría «undefined» como texto.
+    const params = { categoria: filtros.categoria, q: filtros.q, estado: filtros.estado, ...over };
+    const p = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
     const s = p.toString();
     return s ? '?' + s : '';
   };
   const pagoBadge = (e) => e.pago_mes === 'pagado' ? ['ok', 'Pagado'] : e.pago_mes === 'pendiente' ? ['warn', 'Pendiente'] : ['muted-badge', 'Sin cobro'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const mes = MESES[Number(periodo.slice(5, 7)) - 1];
+  const hayFiltros = Boolean(filtros.categoria || filtros.q || filtros.estado);
+  const desde = (page - 1) * pageSize + 1;
 %>
 <div class="barra">
   <h1>Estudiantes <span class="muted">(<%= total %>)</span></h1>
   <div class="acciones">
-    <% if (can('exportar')) { %><a class="btn" href="/estudiantes/exportar.csv<%= qs({ page: undefined }) %>">Exportar a Excel</a><% } %>
-    <% if (can('estudiantes.editar')) { %><a class="btn primary" href="/estudiantes/nuevo">Nuevo estudiante</a><% } %>
+    <% if (can('exportar')) { %><a class="btn" href="/estudiantes/exportar.csv<%= qs({ page: undefined }) %>"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M5 20h14"></path></svg>Exportar a Excel</a><% } %>
+    <% if (can('estudiantes.editar')) { %><a class="btn primary" href="/estudiantes/nuevo"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Nuevo estudiante</a><% } %>
   </div>
 </div>
 
-<nav class="tabs">
-  <a class="<%= !filtros.categoria ? 'activa' : '' %>" href="/estudiantes<%= qs({ categoria: '', page: undefined }) %>">Todos</a>
-  <% categorias.forEach((c) => { %>
-    <a class="<%= filtros.categoria === c.codigo ? 'activa' : '' %>" href="/estudiantes<%= qs({ categoria: c.codigo, page: undefined }) %>"><%= c.nombre %> <span class="muted">(<%= c.edad_min %>–<%= c.edad_max %> años)</span></a>
-  <% }) %>
-</nav>
+<div class="barra-filtros">
+  <nav class="tabs" aria-label="Categoría">
+    <a class="<%= !filtros.categoria ? 'activa' : '' %>"<% if (!filtros.categoria) { %> aria-current="page"<% } %> href="/estudiantes<%= qs({ categoria: '', page: undefined }) %>">Todos</a>
+    <% categorias.forEach((c) => { %>
+      <a class="<%= filtros.categoria === c.codigo ? 'activa' : '' %>"<% if (filtros.categoria === c.codigo) { %> aria-current="page"<% } %> href="/estudiantes<%= qs({ categoria: c.codigo, page: undefined }) %>"><%= c.nombre %> <span class="muted">(<%= c.edad_min %>–<%= c.edad_max %> años)</span></a>
+    <% }) %>
+  </nav>
 
-<form class="filtros" method="get" action="/estudiantes">
-  <input type="hidden" name="categoria" value="<%= filtros.categoria %>">
-  <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nombre o documento">
-  <select name="estado">
-    <option value="">Activos y retirados</option>
-    <option value="activo" <%= filtros.estado === 'activo' ? 'selected' : '' %>>Solo activos</option>
-    <option value="retirado" <%= filtros.estado === 'retirado' ? 'selected' : '' %>>Solo retirados</option>
-  </select>
-  <button class="btn" type="submit">Filtrar</button>
-</form>
+  <form class="filtros" method="get" action="/estudiantes">
+    <input type="hidden" name="categoria" value="<%= filtros.categoria %>">
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nombre o documento" aria-label="Buscar por nombre o documento">
+    <select name="estado" aria-label="Estado">
+      <option value="">Activos y retirados</option>
+      <option value="activo" <%= filtros.estado === 'activo' ? 'selected' : '' %>>Solo activos</option>
+      <option value="retirado" <%= filtros.estado === 'retirado' ? 'selected' : '' %>>Solo retirados</option>
+    </select>
+    <button class="btn" type="submit">Filtrar</button>
+  </form>
+</div>
 
 <% if (rows.length === 0) { %>
-  <p class="card muted">No hay estudiantes con estos filtros.</p>
+  <div class="card vacio">
+    <p>No hay estudiantes con estos filtros.</p>
+    <% if (hayFiltros) { %><a class="btn" href="/estudiantes">Limpiar filtros</a><% } %>
+  </div>
 <% } else { %>
 <div class="tabla-wrap">
-<table>
+<table class="tabla-lista">
   <thead>
-    <tr><th>Nombre</th><th>Edad</th><th>Categoría</th><th>Tutor principal</th><th>Celular</th><th>Pago del mes</th><th>Estado</th></tr>
+    <tr><th scope="col">Estudiante</th><th scope="col">Edad</th><th scope="col">Categoría</th><th scope="col">Tutor principal</th><th scope="col">Celular</th><th scope="col">Pago de <%= mes %></th><th scope="col">Estado</th></tr>
   </thead>
   <tbody>
   <% rows.forEach((e) => { const b = pagoBadge(e); %>
     <tr class="<%= e.estado === 'retirado' ? 'retirado' : '' %>">
-      <td><a href="/estudiantes/<%= e.id %>"><%= e.nombres %></a></td>
-      <td><%= e.edad %></td>
-      <td><span class="cat"><%= e.categoria_codigo %></span><% if (e.categoria_manual) { %> <small class="muted" title="Corregida a mano">(manual)</small><% } %></td>
-      <td><%= e.tutor_nombre || '—' %></td>
-      <td><%= e.tutor_celular || '—' %></td>
-      <td><span class="badge <%= b[0] %>"><%= b[1] %></span></td>
-      <td><%= e.estado === 'activo' ? 'Activo' : 'Retirado' %></td>
+      <th scope="row" class="c-nombre"><a href="/estudiantes/<%= e.id %>"><%= e.nombres %></a></th>
+      <td class="c-edad"><%= e.edad %><span class="solo-movil"> años</span></td>
+      <td class="c-categoria"><span class="cat cat-<%= e.categoria_codigo.replace(/\D/g, '') %>"><%= e.categoria_codigo %></span><% if (e.categoria_manual) { %> <small class="muted" title="Corregida a mano">(manual)</small><% } %></td>
+      <td class="c-tutor"><span class="solo-movil">Tutor: </span><%= e.tutor_nombre || '—' %></td>
+      <td class="c-celular"><span class="solo-movil">Celular: </span><%= e.tutor_celular || '—' %></td>
+      <td class="c-pago"><span class="badge <%= b[0] %>"><%= b[1] %></span></td>
+      <td class="c-estado"><%= e.estado === 'activo' ? 'Activo' : 'Retirado' %></td>
     </tr>
   <% }) %>
   </tbody>
 </table>
 </div>
-<nav class="paginacion">
-  <% if (page > 1) { %><a href="/estudiantes<%= qs({ page: page - 1 }) %>">← Anterior</a><% } %>
-  <span>Página <%= page %> de <%= totalPaginas %></span>
-  <% if (page < totalPaginas) { %><a href="/estudiantes<%= qs({ page: page + 1 }) %>">Siguiente →</a><% } %>
-</nav>
+<div class="pie-lista">
+  <span>Del <%= desde %> al <%= desde + rows.length - 1 %> de <%= total %></span>
+  <nav class="paginacion" aria-label="Paginación">
+    <% if (page > 1) { %><a class="btn" href="/estudiantes<%= qs({ page: page - 1 }) %>">← Anterior</a><% } %>
+    <span>Página <%= page %> de <%= totalPaginas %></span>
+    <% if (page < totalPaginas) { %><a class="btn" href="/estudiantes<%= qs({ page: page + 1 }) %>">Siguiente →</a><% } %>
+  </nav>
+</div>
 <% } %>
 <%- include('partials/footer') %>

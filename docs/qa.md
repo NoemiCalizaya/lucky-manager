@@ -142,6 +142,20 @@ Cambia `evento_id` en cada prueba distinta; repetirlo es justo lo que prueba 5.5
 
 ---
 
+## 9. UI nueva, fase 1 (spec [ui-nueva.md](specs/ui-nueva.md); casos por ejecutar a mano)
+
+| # | Caso | Pasos | Resultado esperado | OK |
+|---|---|---|---|---|
+| 9.1 | Menú en escritorio | Entrar como admin y abrir Estudiantes a 1280 px | Columna lateral con «Estudiantes» marcado; «Salir» visible aun al desplazarse | [ ] |
+| 9.2 | Menú en celular | A 360 px, abrir el menú; cerrarlo con la X, con Esc y tocando fuera | Se abre como cajón y se cierra de las tres formas | [ ] |
+| 9.3 | Menú por rol | Entrar como secretaría y como docente | La secretaría no ve Configuración ni Auditoría; el docente solo ve Estudiantes | [ ] |
+| 9.4 | Listado en celular | A 360 px, abrir Estudiantes | Tarjetas con nombre, pago, categoría, edad, estado, tutor y celular; sin desplazamiento horizontal | [ ] |
+| 9.5 | Filtros sin resultados | Buscar un texto que no exista | «No hay estudiantes con estos filtros» y botón «Limpiar filtros» | [ ] |
+| 9.6 | Ficha: datos médicos | Como admin, abrir una ficha y pulsar «Mostrar datos» | Aparecen las alergias; el contacto de emergencia se ve sin pulsar | [ ] |
+| 9.7 | Ficha como docente | Abrir una ficha | No aparecen tutores, contacto de emergencia ni datos médicos | [ ] |
+| 9.8 | Agregar y quitar tutor | En la ficha, agregar un tutor y luego quitarlo | Se guarda; al quitar pide confirmación | [ ] |
+| 9.9 | Impresión del QR | En el QR de inscripción, vista de impresión | Sin menú ni botones; el QR y el enlace completos | [ ] |
+
 ## Registro de ejecuciones
 
 | Fecha | Quién | Versión / commit | Casos fallidos | Notas |

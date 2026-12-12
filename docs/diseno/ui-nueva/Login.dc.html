@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ingreso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f7fa}
+a{color:#1f3864}a:hover{color:#34548f}
+button,input,select{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #7fa3e0;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0 !important}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #f5f7fa; color: #20242b; font-family: Figtree, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<section style="flex: 1 1 360px; box-sizing: border-box; padding: 48px; background: #1f3864; color: #ffffff; display: flex; flex-direction: column; justify-content: center; gap: 12px"><div style="font-size: 44px; line-height: 1.1; font-weight: 700">Lucky Manager</div><div style="font-size: 18px; color: #dbe4f3">Lucky Academia de Inglés</div></section>
+<main style="flex: 1 1 360px; box-sizing: border-box; padding: 48px 24px; display: flex; align-items: center; justify-content: center">
+<form style="background: #ffffff; border: 1px solid #d6dbe3; border-radius: 12px; box-sizing: border-box; width: 100%; max-width: 400px; padding: 32px; display: flex; flex-direction: column; gap: 18px"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; color: #1f3864">Ingresar</h1>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="us" style="font-size: 14px; font-weight: 600">Usuario</label><input id="us" type="text" value="{{us}}" onChange="{{usOn}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #8d96a5; border-radius: 8px; background: #ffffff; color: #20242b; font-size: 16px; border-color: {{usB}}"><sc-if value="{{usE}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size: 14px; color: #b3261e">Escribe tu usuario.</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cl" style="font-size: 14px; font-weight: 600">Contraseña</label><input id="cl" type="{{tipo}}" value="{{cl}}" onChange="{{clOn}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #8d96a5; border-radius: 8px; background: #ffffff; color: #20242b; font-size: 16px; border-color: {{clB}}"><sc-if value="{{clE}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size: 14px; color: #b3261e">Escribe tu contraseña.</span></sc-if></div>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" checked="{{ver}}" onChange="{{verOn}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #1f3864"><span>Mostrar contraseña</span></label>
+<sc-if value="{{falta}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{entrar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #1f3864; background: #1f3864; color: #ffffff">Ingresar</button></sc-if><sc-if value="{{listo}}" hint-placeholder-val="{{false}}"><a href="Main.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; border: 1px solid #1f3864; background: #1f3864; color: #ffffff">Ingresar</a></sc-if>
+<span style="font-size: 14px; color: #5f6368">Si olvidaste tu contraseña, pídele una nueva a administración.</span></form></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+state = { us: '', cl: '', ver: false, env: false };
+renderVals() { const s = this.state, set = (o) => () => this.setState(o);
+
+return { us: s.us, cl: s.cl, ver: s.ver, tipo: s.ver ? 'text' : 'password', usE: s.env && !s.us, clE: s.env && !s.cl, usB: s.env && !s.us ? '#b3261e' : '#8d96a5', clB: s.env && !s.cl ? '#b3261e' : '#8d96a5', usOn: (e) => this.setState({ us: e.target.value }), clOn: (e) => this.setState({ cl: e.target.value }), verOn: (e) => this.setState({ ver: e.target.checked }), listo: !!(s.us && s.cl), falta: !(s.us && s.cl), entrar: set({ env: true }) }; }
+}
+</script>
+</body>
+</html>

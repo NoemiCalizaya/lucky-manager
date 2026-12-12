@@ -5,21 +5,22 @@
   const val = data[name] ?? '';
   const opts = locals.options || [];
   const kind = locals.type || 'text';
-  const clase = locals.wide ? 'campo ancho' : 'campo';
+  // extra: atributos HTML fijos escritos en la vista (se imprimen sin escapar). Nunca pasar datos del usuario.
+  const clase = ['campo', locals.wide ? 'ancho' : '', kind === 'checkbox' ? 'check' : ''].filter(Boolean).join(' ');
 %><label class="<%= clase %><%= err ? ' con-error' : '' %>">
   <span><%= label %><% if (locals.required) { %> <em>*</em><% } %></span>
   <% if (kind === 'textarea') { %>
-    <textarea name="<%= name %>" rows="2"><%= val %></textarea>
+    <textarea name="<%= name %>" rows="2"<% if (err) { %> aria-invalid="true"<% } %>><%= val %></textarea>
   <% } else if (kind === 'select') { %>
-    <select name="<%= name %>">
+    <select name="<%= name %>"<% if (err) { %> aria-invalid="true"<% } %>>
       <% opts.forEach((o) => { %>
         <option value="<%= o.value %>" <%= String(val) === String(o.value) ? 'selected' : '' %>><%= o.label %></option>
       <% }) %>
     </select>
   <% } else if (kind === 'checkbox') { %>
-    <input type="checkbox" name="<%= name %>" <%= (val && val !== '0') ? 'checked' : '' %>>
+    <input type="checkbox" name="<%= name %>" <%= (val && val !== '0') ? 'checked' : '' %><% if (err) { %> aria-invalid="true"<% } %>>
   <% } else { %>
-    <input type="<%= kind %>" name="<%= name %>" value="<%= val %>"<%= locals.required ? ' required' : '' %><%= locals.extra ? ' ' + locals.extra : '' %>>
+    <input type="<%= kind %>" name="<%= name %>" value="<%= val %>"<%= locals.required ? ' required' : '' %><%- locals.extra ? ' ' + locals.extra : '' %><% if (err) { %> aria-invalid="true"<% } %>>
   <% } %>
   <% if (err) { %><small class="error"><%= err %></small><% } %>
 </label>

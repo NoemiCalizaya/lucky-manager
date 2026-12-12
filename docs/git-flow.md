@@ -94,6 +94,10 @@ claude --agent orchestrator
 Al terminar y fusionar: `git worktree remove .claude/worktrees/<nombre>`.
 La carpeta `.claude/worktrees/` está en `.gitignore`. Un worktree no comparte `.env` ni `data/`: copia `.env` a mano si lo necesitas.
 
+## Hook de git: `npm install` automático
+
+`npm install` configura solo `core.hooksPath` hacia `scripts/githooks/` (script `prepare`): no hay que hacer nada aparte después de clonar el repositorio o de crear un worktree nuevo. Desde ahí, los hooks `post-checkout` y `post-merge` corren `npm install` cuando `package.json` o `package-lock.json` cambiaron al cambiar de rama o al hacer `git pull`/merge, para no quedarse con dependencias viejas (decisión T12 en [decisiones.md](decisiones.md)). Si falla, avisa en la consola pero no bloquea el checkout ni el pull: córrelo a mano con `npm install`.
+
 ## Subir a GitHub (una sola vez)
 
 1. En github.com, crear un repositorio **privado** vacío (sin README, sin `.gitignore`) llamado `lucky-manager`. Privado porque el proyecto trata datos de menores de edad.

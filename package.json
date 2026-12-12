@@ -8,6 +8,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "prepare": "node scripts/githooks/install.js",
     "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.js",
     "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/server.js",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",

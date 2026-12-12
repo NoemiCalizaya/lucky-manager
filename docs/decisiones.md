@@ -172,6 +172,9 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 | Comprobantes: cómo corregir uno aprobado por error | Lead | Decidido: se resuelve junto con la anulación de cobros (ver arriba); spec comprobantes, pregunta 6 |
 | Comprobantes: confirmar con contabilidad los 5 años de conservación | Dueña / contabilidad | Decidido 5 años a confirmar; spec comprobantes, pregunta 7 |
 | Comprobantes: banco y cuenta (o QR estático) de la academia para recibir pagos | Dueña | **Abierta.** Spec comprobantes, pregunta 8; va en la configuración (`datos_pago`), no en el código; no bloquea la implementación |
+| GitHub: confirmar si el repositorio es público o privado (el HANDOFF decía privado, pero se leyó sin sesión) | Dueña | Detectado el 2026-12-12 al abrir el PR #3 en un navegador sin login |
+| CI: subir las versiones de las acciones de `.github/workflows/ci.yml` (aviso de Node 20 obsoleto) | Equipo técnico | Advertencia en la ejecución del PR #3; no bloquea |
+| Estrategia de merge de los PR hacia `develop` (merge commit, como hasta ahora, o squash) | Dueña | Se usó merge commit en el PR #1; para comprobantes se sugiere lo mismo |
 | Avisos al admin por Gmail sin datos personales de estudiantes | Equipo técnico | Pendiente de spec; gratis con cuenta Gmail (500 destinatarios al día) |
 | Alcance inicial sin Bisa QR (desplegar primero registro y pagos en efectivo) | Lead / dueña | Ver estimación de horas y cobro en la sesión |
 | Tarifa de desarrollo y mantenimiento | Dueña | Estimación: 36 a 55 horas sin Bisa; 51 a 85 con Bisa |

@@ -17,6 +17,7 @@ Idioma de la UI y de la conversación: español.
 npm install
 npm run manage -- init
 npm run manage -- crear-usuario admin admin "Nombre"   # pide contraseña por consola
+npm run manage -- cambiar-password admin                # cambia la contraseña (y quita el bloqueo)
 npm start                                                # http://localhost:3000
 npm test                                                 # todas deben pasar (ver el total en la salida)
 ```
@@ -67,7 +68,7 @@ Variables en `.env.example`: PORT, LUCKY_DB, SESSION_SECRET, NODE_ENV, WEBHOOK_S
 - `src/services/` — `students.js`, `tutores.js`, `billing.js`, `payments.js`, `settings.js`, `registro.js`, `comprobantes.js` (subir, listar, aprobar, rechazar, entregar archivo; archivos en `data/comprobantes/AAAA-MM/`).
 - `src/providers/qr.js` — MockQrProvider y BisaQrProvider (pendiente).
 - `views/` — EJS; `partials/campo.ejs` es el campo de formulario reutilizable.
-- `scripts/manage.js` — init, crear-usuario, cobros.
+- `scripts/manage.js` — init, crear-usuario, cambiar-password, cobros.
 - `test/` — pruebas con `node:test`; el glob en `package.json` es `test/*.test.js`.
 
 ## Convenciones y trampas conocidas

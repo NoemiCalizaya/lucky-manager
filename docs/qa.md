@@ -28,6 +28,7 @@ Estos casos complementan `npm test` (31 pruebas automáticas). Cubren lo que las
 | 1.5 | Rol secretaría | Entrar como secretaria | Puede registrar estudiantes, tutores, cobros, pagos, enlaces y solicitudes; no puede cambiar la configuración de categorías | [ ] |
 | 1.6 | Ruta sin permiso | Como docente, abrir `/cobros` directamente | Acceso denegado | [ ] |
 | 1.7 | Cerrar sesión | Usar la opción de salir | Al volver a una ruta interna pide login | [ ] |
+| 1.8 | Cambiar contraseña por consola | Con la cuenta bloqueada o con contraseña olvidada, correr `npm run manage -- cambiar-password <usuario>` e ingresar una nueva | La contraseña anterior ya no entra, la nueva sí y el bloqueo desaparece; con un usuario inexistente o menos de 8 caracteres muestra error y no cambia nada | [ ] |
 
 ## 2. Registro de estudiantes (interno)
 

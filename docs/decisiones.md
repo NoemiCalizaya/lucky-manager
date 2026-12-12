@@ -57,6 +57,12 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 - **Motivo:** la secretaría decide qué hacer con ellos.
 - **Revisable:** sí, si la secretaría prefiere otra forma de resolverlos.
 
+### T12 · Hook de git para `npm install` automático (2026-12-12)
+- **Decisión:** `core.hooksPath` apunta a `scripts/githooks/`. Los hooks `post-checkout` y `post-merge` corren `npm install` solos cuando `package.json` o `package-lock.json` cambiaron al cambiar de rama o al hacer `git pull`/merge. `npm install` configura el `hooksPath` solo (script `prepare`), así que no hay paso manual al clonar el repositorio o crear un worktree nuevo.
+- **Motivo:** al bajar la funcionalidad de comprobantes (que agregó `multer`), el servidor falló con `Cannot find module 'multer'` porque faltaba correr `npm install` después del `pull`. El hook evita que se repita.
+- **Consecuencias:** `scripts/githooks/post-checkout` y `post-merge` deben conservar fin de línea LF (forzado en `.gitattributes`); si no, el `#!/bin/sh` se rompe. Si `npm install` falla dentro del hook, se avisa en la consola pero no bloquea el checkout o el pull.
+- **Revisable:** sí.
+
 ### T10 · Git flow y equipo de agentes (2026-12-11)
 - **Decisión:** el proyecto pasa a ser un repositorio git con ramas `main`, `develop`, `feature/*`, `release/*` y `hotfix/*`, y se sube a un repositorio privado de GitHub. El trabajo con IA usa cuatro agentes (`orchestrator`, `implementer`, `tester`, `reviewer`) adaptados de la carpeta «Agents» del taller. Detalle en [git-flow.md](git-flow.md).
 - **Motivo:** ordenar el trabajo por funcionalidad, poder revisar antes de integrar y repartir tareas entre agentes sin que se pisen.

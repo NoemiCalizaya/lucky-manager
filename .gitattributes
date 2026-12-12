@@ -1,0 +1,5 @@
+# Los hooks de git son scripts de shell: deben conservar fin de línea LF
+# (con "\r" el "#!/bin/sh" se rompe en Linux/Mac, incluso si la máquina de
+# quien los edita tiene core.autocrlf=true).
+scripts/githooks/post-checkout text eol=lf
+scripts/githooks/post-merge text eol=lf

@@ -1,9 +1,9 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'auditoria' }) %>
 <h1>Auditoría</h1>
 <p class="muted">Últimos 300 movimientos. Los datos médicos no se guardan aquí, solo los nombres de los campos cambiados.</p>
 <div class="tabla-wrap">
 <table>
-  <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>ID</th><th>Detalle</th></tr></thead>
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Entidad</th><th scope="col">ID</th><th scope="col">Detalle</th></tr></thead>
   <tbody>
   <% registros.forEach((r) => { %>
     <tr>

@@ -1,21 +1,26 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
-<h1>Comprobantes por revisar</h1>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'comprobantes' }) %>
+<h1>Comprobantes</h1>
+<nav class="tabs" aria-label="Secciones">
+  <a class="activa" aria-current="page" href="/comprobantes">Comprobantes</a>
+  <a href="/pagos/revision">Revisión de pagos</a>
+</nav>
+<h2>Comprobantes por revisar</h2>
 <p class="muted">Comprobantes de pago subidos que esperan revisión, del más antiguo al más nuevo. Para subir uno nuevo, abra el cobro del estudiante. Si un cobro ya se pagó por otra vía, sus comprobantes pendientes no aparecen aquí.</p>
 <% if (pendientes.length === 0) { %>
   <p class="card muted">No hay comprobantes pendientes de revisión.</p>
 <% } else { %>
 <div class="tabla-wrap">
 <table>
-  <thead><tr><th>Subido</th><th>Estudiante</th><th>Periodo</th><th>Monto del cobro (Bs)</th><th>Referencia</th><th>Origen</th><th></th></tr></thead>
+  <thead><tr><th scope="col">Estudiante</th><th scope="col">Periodo</th><th scope="col">Monto del cobro (Bs)</th><th scope="col">Referencia</th><th scope="col">Origen</th><th scope="col">Subido</th><th scope="col"><span class="oculto">Acción</span></th></tr></thead>
   <tbody>
   <% pendientes.forEach((p) => { %>
     <tr>
-      <td><%= p.subido_at %></td>
-      <td><%= p.nombres %></td>
+      <th scope="row"><%= p.nombres %></th>
       <td><%= p.periodo %></td>
       <td><%= p.cobro_monto %></td>
       <td><code><%= p.referencia %></code></td>
       <td><%= p.origen %></td>
+      <td><%= p.subido_at %></td>
       <td><a class="btn" href="/comprobantes/<%= p.id %>">Revisar</a></td>
     </tr>
   <% }) %>

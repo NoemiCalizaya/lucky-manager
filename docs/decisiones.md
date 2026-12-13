@@ -92,7 +92,7 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 ### T14 · UI nueva por fases, sin tocar `src/` (2026-12-12)
 - **Decisión:** el diseño de `docs/diseno/ui-nueva/` se aplica solo en `views/` y `public/styles.css`, por fases. El menú móvil usa el atributo `popover` y los datos médicos usan `<details>`, sin JavaScript nuevo. Cada vista indica su sección al menú (`seccion`). Lo omitido está en [specs/ui-nueva.md](specs/ui-nueva.md).
 - **Motivo:** poder revisar el aspecto antes de seguir y no cambiar comportamiento con un rediseño.
-- **Consecuencias:** hasta la fase 2, las pantallas restantes no marcan su sección en el menú.
+- **Consecuencias:** la fase 2 aplica el diseño a las demás vistas; todas las pantallas con sesión marcan su sección en el menú.
 - **Revisable:** sí.
 
 ### T15 · Commits y Pull Requests en inglés (2026-12-13)
@@ -208,6 +208,9 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 | UI nueva: datos y funciones que aparecen en las maquetas y la app no tiene (p. ej. pago del mes y tutor en el listado de estudiantes, vista rápida lateral) | Dueña | No se añaden por el diseño; hay que pedirlos uno a uno, con su spec |
 | **El docente ve nombre y celular del tutor en el listado de estudiantes**, contra «docente sin tutores» | Dueña | Fallo anterior al rediseño; prueba marcada `todo` en `test/ui.test.js`. Spec [ui-nueva.md](specs/ui-nueva.md), pregunta 4 |
 | UI nueva: ¿las alergias quedan ocultas hasta pulsar «Mostrar datos», como en el diseño? | Dueña | En una urgencia es un paso más. Spec [ui-nueva.md](specs/ui-nueva.md), pregunta 2 |
+| **¿La secretaría puede corregir la categoría?** El código dice que no (solo admin); N2 y el HANDOFF dicen que sí | Dueña | Visto al probar la fase 2 de la UI. No se cambió nada |
+| UI nueva: en Cobros se añadió la cifra «Total del mes» (suma de cobrado y por cobrar), como en el diseño. ¿Se deja? | Dueña | Es un número que antes no se mostraba; no usa datos nuevos |
+| Reportes: la columna «Edades» muestra el código de categoría en vez del rango | Dueña / equipo técnico | Fallo anterior al rediseño |
 
 ## Materiales de inglés (fuera del sistema, sesión 2026-12-10)
 

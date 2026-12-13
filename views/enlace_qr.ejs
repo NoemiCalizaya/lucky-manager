@@ -1,15 +1,22 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
-<div class="barra">
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'enlaces' }) %>
+<% const fecha = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') + iso.slice(10) : '—'; %>
+<nav class="migas no-imprimir" aria-label="Ruta">
+  <a href="/enlaces">Enlaces de inscripción</a>
+  <span aria-hidden="true">›</span>
+  <span><%= enlace.etiqueta %></span>
+</nav>
+<div class="barra no-imprimir">
   <h1>QR: <%= enlace.etiqueta %></h1>
   <div class="acciones">
     <button class="btn" type="button" onclick="window.print()">Imprimir</button>
-    <a class="btn" href="/enlaces">Volver a enlaces</a>
   </div>
 </div>
-<section class="card qr-pagina">
+<section class="card qr-pagina estrecho">
+  <p class="marca-publica">Lucky Academia de Inglés</p>
+  <h2>Inscribe a tu hijo o hija</h2>
   <div class="qr"><%- qrSvg %></div>
   <p>Los padres escanean el código con el celular, completan el formulario y la academia lo aprueba.</p>
   <p class="muted">Enlace: <code><%= url %></code></p>
-  <p class="ayuda">Vence el <%= enlace.expira_at %>. El QR solo funciona desde internet si la academia tiene PUBLIC_URL configurado con HTTPS.</p>
+  <p class="ayuda">Vence el <%= fecha(enlace.expira_at) %>. El QR solo funciona desde internet si la academia tiene PUBLIC_URL configurado con HTTPS.</p>
 </section>
 <%- include('partials/footer') %>

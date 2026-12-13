@@ -1,7 +1,8 @@
 <%- include('partials/header', { title, user: locals.user || null }) %>
-<section class="card">
-  <h1><%= status %></h1>
+<section class="card login vacio">
+  <h1><%= status === 404 ? 'No encontramos esta página' : 'No se pudo completar' %></h1>
+  <p class="muted">Error <%= status %></p>
   <p><%= message %></p>
-  <p><a href="/estudiantes">Volver al inicio</a></p>
+  <% if (locals.user) { %><p><a class="btn primary" href="/estudiantes">Ir a Estudiantes</a></p><% } %>
 </section>
 <%- include('partials/footer') %>

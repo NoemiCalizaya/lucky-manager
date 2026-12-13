@@ -1,50 +1,58 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'cobros' }) %>
+<%
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const mes = MESES[Number(String(periodo).slice(5, 7)) - 1] || periodo;
+  const fecha = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
+  const tabs = [['', 'Todos'], ['pendiente', 'Pendientes'], ['pagado', 'Pagados'], ['anulado', 'Anulados']];
+%>
 <div class="barra">
-  <h1>Cobros de <%= periodo %></h1>
-  <form class="filtros" method="get" action="/cobros">
-    <input type="month" name="periodo" value="<%= periodo %>">
-    <select name="estado">
-      <option value="">Todos los estados</option>
-      <% ['pendiente','pagado','anulado'].forEach((e) => { %><option value="<%= e %>" <%= estado === e ? 'selected' : '' %>><%= e %></option><% }) %>
-    </select>
-    <button class="btn" type="submit">Ver</button>
-  </form>
+  <h1>Cobros de <%= mes %> <%= String(periodo).slice(0, 4) %></h1>
+  <div class="acciones">
+    <form class="filtros sin-margen" method="get" action="/cobros">
+      <input type="hidden" name="estado" value="<%= estado %>">
+      <input type="month" name="periodo" value="<%= periodo %>" aria-label="Mes">
+      <button class="btn" type="submit">Ver</button>
+    </form>
+    <form method="post" action="/cobros/generar" class="inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="periodo" value="<%= periodo %>">
+      <button class="btn primary" type="submit">Generar cobros de <%= mes %></button>
+    </form>
+  </div>
 </div>
 
-<section class="card">
-  <p>
-    Pagados: <strong><%= resumen.pagados %></strong> ·
-    Pendientes: <strong><%= resumen.pendientes %></strong> ·
-    Cobrado: <strong>Bs <%= resumen.cobrado %></strong> ·
-    Por cobrar: <strong>Bs <%= resumen.por_cobrar %></strong>
-  </p>
-  <form method="post" action="/cobros/generar" class="inline">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <input type="hidden" name="periodo" value="<%= periodo %>">
-    <button class="btn primary" type="submit">Generar cobros del mes</button>
-  </form>
-  <span class="ayuda">Vencimiento: día <%= diaVencimiento %> del mes. Solo se crean cobros para estudiantes activos que aún no tienen uno.</span>
+<section class="cifras">
+  <div class="card"><span class="muted">Cobrado</span><strong>Bs <%= resumen.cobrado %></strong><span class="muted">Pagados: <%= resumen.pagados %></span></div>
+  <div class="card"><span class="muted">Por cobrar</span><strong>Bs <%= resumen.por_cobrar %></strong><span class="muted">Pendientes: <%= resumen.pendientes %></span></div>
+  <div class="card"><span class="muted">Total del mes</span><strong>Bs <%= Number(resumen.cobrado) + Number(resumen.por_cobrar) %></strong></div>
 </section>
 
+<nav class="tabs" aria-label="Estado">
+  <% tabs.forEach(([v, texto]) => { %>
+    <a class="<%= estado === v ? 'activa' : '' %>"<% if (estado === v) { %> aria-current="page"<% } %> href="/cobros?periodo=<%= periodo %><%= v ? '&estado=' + v : '' %>"><%= texto %></a>
+  <% }) %>
+</nav>
+
 <% if (cobros.length === 0) { %>
-  <p class="card muted">No hay cobros para este periodo. Use «Generar cobros del mes».</p>
+  <p class="card muted"><% if (estado) { %>No hay cobros con este estado en <%= mes %>.<% } else { %>No hay cobros para este periodo. Use «Generar cobros de <%= mes %>».<% } %></p>
 <% } else { %>
 <div class="tabla-wrap">
 <table>
-  <thead><tr><th>Estudiante</th><th>Categoría</th><th>Monto (Bs)</th><th>Vence</th><th>Referencia</th><th>Estado</th></tr></thead>
+  <thead><tr><th scope="col">Estudiante</th><th scope="col">Categoría</th><th scope="col">Monto</th><th scope="col">Vencimiento</th><th scope="col">Estado</th><th scope="col">Referencia</th></tr></thead>
   <tbody>
   <% cobros.forEach((c) => { %>
     <tr class="<%= c.estado_estudiante === 'retirado' ? 'retirado' : '' %>">
-      <td><a href="/cobros/<%= c.id %>"><%= c.nombres %></a></td>
-      <td><span class="cat"><%= c.categoria_codigo %></span></td>
-      <td><%= c.monto %></td>
-      <td><%= c.vencimiento %></td>
+      <th scope="row"><a href="/cobros/<%= c.id %>"><%= c.nombres %></a></th>
+      <td><span class="cat cat-<%= String(c.categoria_codigo).replace(/\D/g, '') %>"><%= c.categoria_codigo %></span></td>
+      <td>Bs <%= c.monto %></td>
+      <td><%= fecha(c.vencimiento) %></td>
+      <td><span class="badge capital <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></td>
       <td><code><%= c.referencia %></code></td>
-      <td><span class="badge <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></td>
     </tr>
   <% }) %>
   </tbody>
 </table>
 </div>
 <% } %>
+<span class="ayuda">Vencimiento: día <%= diaVencimiento %> del mes. Solo se crean cobros para estudiantes activos que aún no tienen uno.</span>
 <%- include('partials/footer') %>

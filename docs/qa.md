@@ -156,6 +156,23 @@ Cambia `evento_id` en cada prueba distinta; repetirlo es justo lo que prueba 5.5
 | 9.8 | Agregar y quitar tutor | En la ficha, agregar un tutor y luego quitarlo | Se guarda; al quitar pide confirmación | [ ] |
 | 9.9 | Impresión del QR | En el QR de inscripción, vista de impresión | Sin menú ni botones; el QR y el enlace completos | [ ] |
 
+## 10. UI nueva, fase 2 (spec [ui-nueva.md](specs/ui-nueva.md); casos por ejecutar a mano)
+
+| # | Caso | Pasos | Resultado esperado | OK |
+|---|---|---|---|---|
+| 10.1 | Sección marcada | Como admin, abrir cada entrada del menú y una de sus pantallas de detalle | La entrada correspondiente queda marcada | [ ] |
+| 10.2 | Sin desplazamiento horizontal | A 360 px, recorrer todas las pantallas | Solo las tablas anchas se desplazan, dentro de su caja | [ ] |
+| 10.3 | Pestañas de cobros | En Cobros, cambiar de mes y pulsar cada pestaña de estado | La lista se filtra y se conserva el mes elegido | [ ] |
+| 10.4 | Cobro pendiente y pagado | Abrir un cobro de cada estado | El pendiente ofrece pago, texto para WhatsApp y subida; el pagado muestra fecha y método | [ ] |
+| 10.5 | Texto para WhatsApp | En un cobro pendiente, pulsar «Copiar texto» y pegarlo | No incluye el nombre del estudiante | [ ] |
+| 10.6 | Aprobar y rechazar comprobante | Subir dos comprobantes; aprobar uno y rechazar otro con motivo | Se guardan como antes; el rechazado conserva el motivo | [ ] |
+| 10.7 | Registro público en celular | Escanear el QR y enviar el formulario desde el teléfono | El formulario se lee y se llena sin ampliar; aparece la página de gracias | [ ] |
+| 10.8 | Enlace vencido | Abrir un enlace desactivado | Se explica que venció y que pida uno nuevo | [ ] |
+| 10.9 | Aprobar inscripción | Aprobar una solicitud pendiente | Pide confirmación y crea el estudiante | [ ] |
+| 10.10 | Impresión del QR | En el QR de inscripción, vista de impresión | Sin menú, ruta, título de la página ni botones; QR y enlace completos | [ ] |
+| 10.11 | Imprimir otras pantallas | Vista de impresión de Reportes | Sale el título y las tablas, sin menú ni botones | [ ] |
+| 10.12 | Acceso y errores | Ingresar con clave errada y abrir una dirección que no existe | Mensajes claros y botón para volver | [ ] |
+
 ## Registro de ejecuciones
 
 | Fecha | Quién | Versión / commit | Casos fallidos | Notas |

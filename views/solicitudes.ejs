@@ -1,8 +1,13 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
-<h1>Solicitudes de inscripción</h1>
-<nav class="tabs">
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'solicitudes' }) %>
+<h1>Inscripciones</h1>
+<nav class="tabs" aria-label="Secciones">
+  <a class="activa" aria-current="page" href="/solicitudes">Solicitudes</a>
+  <a href="/enlaces">Enlaces de inscripción</a>
+</nav>
+<h2>Solicitudes de inscripción</h2>
+<nav class="tabs tabs-capital" aria-label="Estado">
   <% ['pendiente','aprobada','rechazada'].forEach((e) => { %>
-    <a class="<%= estado === e ? 'activa' : '' %>" href="/solicitudes?estado=<%= e %>"><%= e %></a>
+    <a class="<%= estado === e ? 'activa' : '' %>"<% if (estado === e) { %> aria-current="page"<% } %> href="/solicitudes?estado=<%= e %>"><%= e %></a>
   <% }) %>
 </nav>
 <% if (solicitudes.length === 0) { %>
@@ -10,15 +15,15 @@
 <% } else { %>
 <div class="tabla-wrap">
 <table>
-  <thead><tr><th>Recibida</th><th>Nombre</th><th>Edad</th><th>Categoría sugerida</th><th>Enlace</th><th></th></tr></thead>
+  <thead><tr><th scope="col">Estudiante</th><th scope="col">Edad</th><th scope="col">Categoría sugerida</th><th scope="col">Enlace</th><th scope="col">Recibida</th><th scope="col"><span class="oculto">Acción</span></th></tr></thead>
   <tbody>
   <% solicitudes.forEach((s) => { %>
     <tr>
-      <td><%= s.created_at %></td>
-      <td><%= s.nombres %></td>
+      <th scope="row"><%= s.nombres %></th>
       <td><%= s.edad %></td>
-      <td><span class="cat"><%= s.categoria_codigo %></span></td>
+      <td><span class="cat cat-<%= String(s.categoria_codigo).replace(/\D/g, '') %>"><%= s.categoria_codigo %></span></td>
       <td><%= s.enlace || '—' %></td>
+      <td><%= s.created_at %></td>
       <td><a href="/solicitudes/<%= s.id %>">Revisar</a><% if (s.estudiante_id) { %> · <a href="/estudiantes/<%= s.estudiante_id %>">Ver estudiante</a><% } %></td>
     </tr>
   <% }) %>

@@ -1,14 +1,16 @@
 <%- include('partials/header', { title, user: null, flash: null, csrfToken }) %>
+<div class="estrecho">
+<p class="marca-publica">Lucky Academia de Inglés</p>
 <% if (!enlace) { %>
-  <section class="card login">
+  <section class="card">
     <h1>Enlace no disponible</h1>
     <p>Este enlace de inscripción venció o fue desactivado. Pida un enlace nuevo en la recepción de Lucky Academia de Inglés.</p>
   </section>
 <% } else { %>
-  <h1>Inscripción · Lucky Academia de Inglés</h1>
-  <p class="muted">Complete los datos del estudiante y del tutor. La academia revisará la solicitud antes de confirmar la inscripción.</p>
+  <h1>Inscripción</h1>
+  <p class="muted">Complete los datos del estudiante y del tutor. La academia revisará la solicitud antes de confirmar la inscripción. Los campos con * son obligatorios.</p>
   <% if (typeof aviso !== 'undefined' && aviso) { %><div class="flash error"><%= aviso %></div><% } %>
-  <form method="post" action="/registro/<%= enlace.token %>" class="card form">
+  <form method="post" action="/registro/<%= enlace.token %>" class="form form-tarjetas">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <!-- Campo trampa: debe quedar vacío. Los humanos no lo ven. -->
     <div class="hp" aria-hidden="true"><label>No llene este campo <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -46,7 +48,7 @@
 
     <fieldset>
       <legend>Autorización</legend>
-      <%- include('partials/campo', { name: 'consentimiento', label: 'Autorizo a Lucky Academia de Inglés a usar los datos del estudiante para su gestión académica y de pagos, y el uso de su imagen en actividades de la academia.', type: 'checkbox', v, errors, wide: true }) %>
+      <%- include('partials/campo', { name: 'consentimiento', label: 'Autorizo a Lucky Academia de Inglés a usar los datos del estudiante para su gestión académica y de pagos, y el uso de su imagen en actividades de la academia.', type: 'checkbox', required: true, v, errors, wide: true }) %>
     </fieldset>
 
     <div class="acciones">
@@ -54,4 +56,5 @@
     </div>
   </form>
 <% } %>
+</div>
 <%- include('partials/footer') %>

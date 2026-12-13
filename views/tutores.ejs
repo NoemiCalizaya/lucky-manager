@@ -1,10 +1,10 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'tutores' }) %>
 <div class="barra">
   <h1>Tutores</h1>
   <div class="acciones"><a class="btn primary" href="/tutores/nuevo">Nuevo tutor</a></div>
 </div>
 <form class="filtros" method="get" action="/tutores">
-  <input type="search" name="q" value="<%= q %>" placeholder="Buscar por nombre, celular o documento">
+  <input type="search" name="q" value="<%= q %>" placeholder="Buscar por nombre, celular o documento" aria-label="Buscar por nombre, celular o documento">
   <button class="btn" type="submit">Buscar</button>
 </form>
 <% if (tutores.length === 0) { %>
@@ -12,14 +12,14 @@
 <% } else { %>
 <div class="tabla-wrap">
 <table>
-  <thead><tr><th>Nombre</th><th>Documento</th><th>Celular</th><th>Correo</th><th>Estudiantes</th><th></th></tr></thead>
+  <thead><tr><th scope="col">Tutor</th><th scope="col">Celular</th><th scope="col">Correo</th><th scope="col">Documento</th><th scope="col">Estudiantes a cargo</th><th scope="col"><span class="oculto">Acción</span></th></tr></thead>
   <tbody>
   <% tutores.forEach((t) => { %>
     <tr>
-      <td><%= t.nombre %></td>
-      <td><%= t.documento || '—' %></td>
+      <th scope="row"><%= t.nombre %></th>
       <td><%= t.celular %></td>
       <td><%= t.correo || '—' %></td>
+      <td><%= t.documento || '—' %></td>
       <td><%= t.hijos %></td>
       <td><a href="/tutores/<%= t.id %>/editar">Editar</a></td>
     </tr>

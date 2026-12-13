@@ -366,3 +366,33 @@ form.inline { display: inline; }
   body { background: var(--blanco); }
   body.con-menu { display: block; }
 }
+
+/* ---------- Pagos ---------- */
+.sin-margen { margin: 0; }
+.oculto { position: absolute; left: -10000px; }
+.archivo-img { max-width: 100%; max-height: 640px; }
+.filtros input.ancho-motivo { min-width: 320px; }
+.datos.datos-columna { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+
+/* ---------- Inscripciones y formularios ---------- */
+.tabs-capital a { text-transform: capitalize; }
+.form-tarjetas fieldset { background: var(--blanco); margin-bottom: 20px; }
+.form-tarjetas .acciones { margin-bottom: 8px; }
+.ficha-lateral .filtros input.ancho-motivo { min-width: 0; width: 100%; }
+
+/* ---------- Páginas públicas, QR y acceso ---------- */
+.estrecho { max-width: 640px; margin-left: auto; margin-right: auto; }
+.marca-publica { margin: 0 0 16px; color: var(--azul); font-weight: 700; font-size: 17px; }
+.filtros input.corto { min-width: 90px; }
+
+@media print {
+  .no-imprimir { display: none !important; }
+  .qr-pagina { border: 0; }
+  body:has(.qr-pagina) .flash { display: none; }
+}
+.multilinea { white-space: pre-line; }
+/* Formularios en una fila: el botón se alinea con el campo, no con su etiqueta. */
+.filtros.al-pie { align-items: flex-end; }
+.filtros.al-pie:has(.con-error) .btn { margin-bottom: 27px; }
+.card > .ayuda { margin-bottom: 12px; }
+.card > .campo + .acciones { margin-top: 12px; }

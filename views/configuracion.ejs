@@ -1,4 +1,4 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'configuracion' }) %>
 <h1>Configuración</h1>
 
 <section class="card">
@@ -7,7 +7,7 @@
   <% categorias.forEach((c) => { %>
     <form method="post" action="/configuracion/categorias/<%= encodeURIComponent(c.codigo) %>" class="fila-config">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <strong class="cat"><%= c.nombre %></strong>
+      <strong class="cat cat-<%= String(c.codigo).replace(/\D/g, '') %>"><%= c.nombre %></strong>
       <label>Edad mín. <input type="number" name="edad_min" value="<%= c.edad_min %>" min="1" max="99" required></label>
       <label>Edad máx. <input type="number" name="edad_max" value="<%= c.edad_max %>" min="1" max="99" required></label>
       <label>Monto base (Bs) <input type="number" name="monto_base" value="<%= c.monto_base %>" min="0" required></label>

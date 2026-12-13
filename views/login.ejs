@@ -1,6 +1,8 @@
 <%- include('partials/header', { title, user: null }) %>
-<section class="card login">
-  <h1>Lucky Manager</h1>
+<div class="login">
+<p class="marca-publica">Lucky Manager · Lucky Academia de Inglés</p>
+<section class="card">
+  <h1>Ingresar</h1>
   <p class="muted">Ingrese con su usuario del sistema.</p>
   <% if (error) { %><div class="flash error"><%= error %></div><% } %>
   <form method="post" action="/login">
@@ -9,5 +11,7 @@
     <label class="campo"><span>Contraseña</span><input type="password" name="password" required autocomplete="current-password"></label>
     <button type="submit" class="btn primary">Ingresar</button>
   </form>
+  <p class="ayuda">Si olvidó su contraseña, pida una nueva a administración.</p>
 </section>
+</div>
 <%- include('partials/footer') %>

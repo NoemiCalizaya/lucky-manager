@@ -1,61 +1,31 @@
-<%- include('partials/header', { title, user, flash, csrfToken }) %>
-<% const c = cobro; %>
+<%- include('partials/header', { title, user, flash, csrfToken, seccion: 'cobros' }) %>
+<%
+  const c = cobro;
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const mes = MESES[Number(c.periodo.slice(5, 7)) - 1];
+  const fecha = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') + iso.slice(10) : '—';
+  const badge = c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge';
+%>
+<nav class="migas" aria-label="Ruta">
+  <a href="/cobros?periodo=<%= c.periodo %>">Cobros</a>
+  <span aria-hidden="true">›</span>
+  <span><%= c.nombres %></span>
+</nav>
 <div class="barra">
-  <h1>Cobro de <%= c.nombres %> · <%= c.periodo %></h1>
-  <div class="acciones"><a class="btn" href="/cobros?periodo=<%= c.periodo %>">Volver a cobros</a></div>
+  <div class="titulo">
+    <h1>Cobro de <%= mes %></h1>
+    <span class="badge capital <%= badge %>"><%= c.estado %></span>
+  </div>
 </div>
 
-<section class="card datos">
-  <div><span class="muted">Monto</span><strong>Bs <%= c.monto %></strong></div>
-  <div><span class="muted">Categoría</span><strong><%= c.categoria_codigo %></strong></div>
-  <div><span class="muted">Vencimiento</span><strong><%= c.vencimiento %></strong></div>
-  <div><span class="muted">Estado</span><strong><span class="badge <%= c.estado === 'pagado' ? 'ok' : c.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= c.estado %></span></strong></div>
-  <div><span class="muted">Referencia única</span><strong><code><%= c.referencia %></code></strong></div>
-  <% if (c.estado === 'pagado') { %>
-    <div><span class="muted">Pagado el</span><strong><%= c.pagado_at %></strong></div>
-    <div><span class="muted">Método</span><strong><%= c.metodo_pago %></strong></div>
-  <% } %>
-</section>
-
+<div class="ficha">
+  <div class="ficha-lateral">
+    <section class="card orden-1">
+      <p class="muted sin-margen">Monto</p>
+      <p class="importe sin-margen">Bs <%= c.monto %></p>
+    </section>
 <% if (c.estado === 'pendiente') { %>
-<section class="card">
-  <h2>Datos para pagar</h2>
-  <p class="ayuda">Envíe este texto a la familia. No incluye el nombre del estudiante. La familia debe escribir la referencia en la glosa de la transferencia.</p>
-  <div class="datos">
-    <div><span class="muted">Referencia</span><strong><code><%= c.referencia %></code></strong></div>
-    <div><span class="muted">Monto</span><strong>Bs <%= c.monto %></strong></div>
-    <div><span class="muted">Vence</span><strong><%= c.vencimiento %></strong></div>
-  </div>
-  <% if (datosPago) { %>
-    <p style="white-space:pre-line"><%= datosPago %></p>
-  <% } else if (can('configuracion.editar')) { %>
-    <p class="flash error">Falta configurar los datos de pago. <a href="/configuracion">Escríbalos en Configuración</a>.</p>
-  <% } %>
-  <label class="campo ancho"><span>Texto para copiar (WhatsApp)</span>
-    <textarea id="texto-pago" rows="8" readonly><%= textoPago %></textarea>
-  </label>
-  <div class="acciones">
-    <button class="btn" type="button" onclick="var t=document.getElementById('texto-pago');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.resolve(document.execCommand('copy'))).then(function(){this.textContent='Copiado'}.bind(this))">Copiar texto</button>
-  </div>
-</section>
-
-<% if (can('pagos.revisar')) { %>
-<section class="card">
-  <h2>Comprobante de pago</h2>
-  <p class="ayuda">Suba la foto (JPG o PNG) o el PDF que envió la familia. Máximo 5 MB. Subirlo no marca el cobro como pagado: primero hay que revisarlo y aprobarlo.</p>
-  <form method="post" action="/cobros/<%= c.id %>/comprobantes" enctype="multipart/form-data" class="filtros">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label class="campo<%= errors.archivo ? ' con-error' : '' %>">
-      <span>Archivo del comprobante</span>
-      <input type="file" name="archivo" accept="image/jpeg,image/png,application/pdf" required>
-      <% if (errors.archivo) { %><small class="error"><%= errors.archivo %></small><% } %>
-    </label>
-    <button class="btn primary" type="submit">Subir comprobante</button>
-  </form>
-</section>
-<% } %>
-
-<section class="card">
+<section class="card orden-4">
   <h2>Otras formas de pago</h2>
   <% if (qrSvg) { %>
     <div class="qr"><%- qrSvg %></div>
@@ -77,39 +47,101 @@
   </div>
 </section>
 <% } %>
+  </div>
+
+  <div class="ficha-principal">
+    <section class="card orden-2">
+      <h2>Detalle</h2>
+      <dl class="lista-datos">
+        <div><dt>Estudiante</dt><dd><%= c.nombres %></dd></div>
+        <div><dt>Categoría</dt><dd><%= c.categoria_codigo %></dd></div>
+        <div><dt>Periodo</dt><dd><%= mes %> <%= c.periodo.slice(0, 4) %></dd></div>
+        <div><dt>Vencimiento</dt><dd><%= fecha(c.vencimiento) %></dd></div>
+        <div><dt>Referencia única</dt><dd><code><%= c.referencia %></code></dd></div>
+        <% if (c.estado === 'pagado') { %>
+          <div><dt>Pagado el</dt><dd><%= c.pagado_at %></dd></div>
+          <div><dt>Método</dt><dd><%= c.metodo_pago %></dd></div>
+        <% } %>
+      </dl>
+    </section>
+<% if (c.estado === 'pendiente') { %>
+<section class="card orden-3">
+  <h2>Datos para pagar</h2>
+  <p class="ayuda">Envíe este texto a la familia. No incluye el nombre del estudiante. La familia debe escribir la referencia en la glosa de la transferencia.</p>
+  <div class="datos">
+    <div><span class="muted">Referencia</span><strong><code><%= c.referencia %></code></strong></div>
+    <div><span class="muted">Monto</span><strong>Bs <%= c.monto %></strong></div>
+    <div><span class="muted">Vence</span><strong><%= fecha(c.vencimiento) %></strong></div>
+  </div>
+  <% if (datosPago) { %>
+    <p class="multilinea"><%= datosPago %></p>
+  <% } else if (can('configuracion.editar')) { %>
+    <p class="flash error">Falta configurar los datos de pago. <a href="/configuracion">Escríbalos en Configuración</a>.</p>
+  <% } %>
+  <label class="campo ancho"><span>Texto para copiar (WhatsApp)</span>
+    <textarea id="texto-pago" rows="8" readonly><%= textoPago %></textarea>
+  </label>
+  <div class="acciones">
+    <button class="btn" type="button" onclick="var t=document.getElementById('texto-pago');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.resolve(document.execCommand('copy'))).then(function(){this.textContent='Copiado'}.bind(this))">Copiar texto</button>
+  </div>
+</section>
+
+<% if (can('pagos.revisar')) { %>
+<section class="card orden-3">
+  <h2>Comprobante de pago</h2>
+  <p class="ayuda">Suba la foto (JPG o PNG) o el PDF que envió la familia. Máximo 5 MB. Subirlo no marca el cobro como pagado: primero hay que revisarlo y aprobarlo.</p>
+  <form method="post" action="/cobros/<%= c.id %>/comprobantes" enctype="multipart/form-data" class="filtros al-pie">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="campo<%= errors.archivo ? ' con-error' : '' %>">
+      <span>Archivo del comprobante</span>
+      <input type="file" name="archivo" accept="image/jpeg,image/png,application/pdf" required>
+      <% if (errors.archivo) { %><small class="error"><%= errors.archivo %></small><% } %>
+    </label>
+    <button class="btn primary" type="submit">Subir comprobante</button>
+  </form>
+</section>
+<% } %>
+
+<% } %>
+  </div>
+</div>
 
 <% if (comprobantes.length) { %>
 <section class="card">
   <h2>Comprobantes de este cobro</h2>
+  <div class="tabla-wrap">
   <table>
-    <thead><tr><th>Subido</th><th>Archivo</th><th>Origen</th><th>Estado</th><th>Motivo del rechazo</th><th></th></tr></thead>
+    <thead><tr><th scope="col">Subido</th><th scope="col">Archivo</th><th scope="col">Origen</th><th scope="col">Estado</th><th scope="col">Motivo del rechazo</th><th scope="col"><span class="oculto">Acción</span></th></tr></thead>
     <tbody>
     <% comprobantes.forEach((m) => { %>
       <tr>
-        <td><%= m.subido_at %></td>
+        <td><%= fecha(m.subido_at) %></td>
         <td><%= m.nombre_original %></td>
         <td><%= m.origen %></td>
-        <td><span class="badge <%= m.estado === 'aprobado' ? 'ok' : m.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= m.estado %></span></td>
+        <td><span class="badge capital <%= m.estado === 'aprobado' ? 'ok' : m.estado === 'pendiente' ? 'warn' : 'muted-badge' %>"><%= m.estado %></span></td>
         <td><%= m.motivo_rechazo || '—' %></td>
         <td><a href="/comprobantes/<%= m.id %>">Abrir</a></td>
       </tr>
     <% }) %>
     </tbody>
   </table>
+  </div>
 </section>
 <% } %>
 
 <% if (qrs.length) { %>
 <section class="card">
   <h2>QR emitidos</h2>
+  <div class="tabla-wrap">
   <table>
-    <thead><tr><th>Fecha</th><th>Proveedor</th><th>Monto</th><th>Estado</th></tr></thead>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Monto</th><th scope="col">Estado</th></tr></thead>
     <tbody>
     <% qrs.forEach((q) => { %>
       <tr><td><%= q.created_at %></td><td><%= q.proveedor %></td><td><%= q.monto %></td><td><%= q.estado %></td></tr>
     <% }) %>
     </tbody>
   </table>
+  </div>
 </section>
 <% } %>
 <%- include('partials/footer') %>

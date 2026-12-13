@@ -95,6 +95,12 @@ Si cambia una decisión, no la borres: márcala como reemplazada y agrega la nue
 - **Consecuencias:** hasta la fase 2, las pantallas restantes no marcan su sección en el menú.
 - **Revisable:** sí.
 
+### T15 · Commits y Pull Requests en inglés (2026-12-13)
+- **Decisión:** los mensajes de commit (`type: summary`) y el título y la descripción de los Pull Requests se escriben en inglés. La UI, la conversación y la documentación siguen en español. La plantilla de PR queda en inglés.
+- **Motivo:** pedido de la dueña.
+- **Consecuencias:** el historial anterior queda en español; no se reescribe.
+- **Revisable:** sí.
+
 ## Negocio
 
 ### N1 · La edad determina la categoría (negocio)

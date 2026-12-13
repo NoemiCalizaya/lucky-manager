@@ -20,9 +20,13 @@ Reglas:
 - Nombres en minúsculas y con guiones: `feature/notificaciones-whatsapp`.
 - `develop` y `main` se protegen en GitHub (ver «Subir a GitHub», paso 4).
 
-## Mensajes de commit
-Formato `tipo: resumen en español, en presente`, donde tipo es `feat`, `fix`, `docs`, `test`, `refactor` o `chore`.
-Ejemplos: `feat: avisos de pago por WhatsApp`, `fix: no duplicar cobro del mismo período`.
+## Mensajes de commit y Pull Requests
+Se escriben **en inglés**: el mensaje del commit, y el título y la descripción del Pull Request.
+
+Formato `type: summary in English`, en imperativo, donde `type` es `feat`, `fix`, `docs`, `test`, `refactor` o `chore`.
+Ejemplos: `feat: add WhatsApp payment reminders`, `fix: avoid duplicate charges for the same period`.
+
+El título del PR usa el mismo formato y la descripción sigue la plantilla `.github/pull_request_template.md`.
 
 ## Ciclo de una funcionalidad (con comandos)
 
@@ -32,7 +36,7 @@ git pull                                   # solo si ya hay remoto
 git switch -c feature/<nombre>
 # ...trabajo (con o sin agentes), npm test en verde...
 git add <archivos>
-git commit -m "feat: <resumen>"
+git commit -m "feat: <summary>"
 git push -u origin feature/<nombre>        # lo hace la persona
 # En GitHub: Pull Request hacia develop; CI (npm test) debe estar en verde.
 ```

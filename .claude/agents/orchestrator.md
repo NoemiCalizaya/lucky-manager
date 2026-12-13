@@ -35,7 +35,7 @@ No escribes código ni haces commits. Tu trabajo es decidir qué hay que hacer, 
 - Una funcionalidad = una rama `feature/<nombre-corto>` creada desde `develop`. Nunca se trabaja directo en `main` ni en `develop`.
 - Antes de repartir trabajo, comprueba (pidiéndoselo a la persona o leyendo `.git/HEAD`) en qué rama estamos. Si no es una `feature/*`, `bugfix/*`, `release/*` o `hotfix/*`, para y dilo.
 - Para trabajar dos funcionalidades a la vez, cada una va en su propio worktree (`git worktree add .claude/worktrees/<nombre> -b feature/<nombre> develop`). Así dos agentes nunca pisan los mismos archivos.
-- Los agentes NO hacen commit ni push. Al terminar, pídele a la persona que haga el commit (o que autorice a la sesión principal a hacerlo) con un mensaje sugerido. El push y el Pull Request los decide la persona.
+- Los agentes NO hacen commit ni push. Al terminar, pídele a la persona que haga el commit (o que autorice a la sesión principal a hacerlo) con un mensaje sugerido en inglés (`type: summary`). El push y el Pull Request los decide la persona; el título y la descripción del PR también van en inglés.
 
 ## Cuándo NO delegar
 - Si la respuesta está en uno o dos archivos, léelos tú. Cada subagente empieza de cero y vuelve a leerlo todo: cuesta tokens y tiempo.

@@ -1,14 +1,14 @@
-## Qué cambia
-<!-- Una o dos frases. Enlaza el spec: docs/specs/<feature>.md -->
+## What changes
+<!-- One or two sentences, in English. Link the spec: docs/specs/<feature>.md -->
 
-## Cómo se probó
-- [ ] `npm test` en verde
-- [ ] Casos manuales agregados a `docs/qa.md` (si cambia comportamiento)
-- [ ] Revisión del agente `reviewer` sin hallazgos de gravedad Alta
+## How it was tested
+- [ ] `npm test` passes
+- [ ] Manual cases added to `docs/qa.md` (if behavior changes)
+- [ ] `reviewer` agent found no high-severity issues
 
-## Lista de control
-- [ ] Spec creado o actualizado en `docs/specs/`
-- [ ] Preguntas abiertas pasadas a `docs/decisiones.md`
-- [ ] Sección «Estado» de `HANDOFF.md` actualizada
-- [ ] Sin `.env`, base de datos ni datos personales (nombres de estudiantes o tutores) en los cambios
-- [ ] La rama sale de `develop` y el PR va a `develop` (solo `release/*` y `hotfix/*` van a `main`)
+## Checklist
+- [ ] Spec created or updated in `docs/specs/`
+- [ ] Open questions moved to `docs/decisiones.md`
+- [ ] "Estado" section of `HANDOFF.md` updated
+- [ ] No `.env`, database or personal data (student or guardian names) in the changes
+- [ ] Branch starts from `develop` and the PR targets `develop` (only `release/*` and `hotfix/*` target `main`)

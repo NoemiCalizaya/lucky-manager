@@ -6,6 +6,42 @@ Sistema de gestión para Lucky Academia de Inglés. Implementa la propuesta de s
 - **Fase 2 (cobros):** cobro mensual por estudiante con referencia única, QR de pago, registro automático del pago al recibir el aviso del banco (sin duplicados), pagos en efectivo, morosos y reportes.
 - **Fase 3 (no incluida):** notificaciones, grupos y asistencia, portal de padres.
 
+## Desarrollo con un equipo de agentes
+
+El proyecto se desarrolla con cuatro agentes de [Claude Code](https://claude.com/claude-code), definidos en [`.claude/agents/`](.claude/agents/). Cada uno tiene su propio encargo, sus herramientas y su modelo:
+
+| Agente | Qué hace | Modelo | Qué puede escribir |
+|---|---|---|---|
+| [`orchestrator`](.claude/agents/orchestrator.md) | Planifica, reparte el trabajo y comprueba el resultado | Opus | Nada: solo lee y delega |
+| [`implementer`](.claude/agents/implementer.md) | Hace el cambio pedido y revisa las pantallas en el navegador con Playwright MCP | Sonnet | Código y documentación |
+| [`tester`](.claude/agents/tester.md) | Escribe y ejecuta pruebas; si encuentra un fallo, lo explica en vez de arreglarlo | Haiku | Solo `test/` |
+| [`reviewer`](.claude/agents/reviewer.md) | Revisa el cambio sin conocer el razonamiento de quien lo hizo | Sonnet | Nada: solo lee |
+
+Así avanza una funcionalidad:
+
+```mermaid
+flowchart LR
+  S[Spec] --> I[implementer] --> T[tester] --> R[reviewer]
+  R -- hallazgos graves --> I
+  R -- listo --> P[La persona aprueba:<br>commit y Pull Request] --> C[CI: npm test]
+```
+
+Controles:
+
+- **Aprobación humana:** los agentes tienen la orden de no hacer commit ni push. En la configuración, `git push` pide confirmación y el push forzado está bloqueado.
+- **Pruebas separadas del código:** un hook ([`tests-only.js`](.claude/hooks/tests-only.js)) bloquea al `tester` si intenta editar o crear archivos fuera de `test/`.
+- **Traspaso entre sesiones:** al llegar al 80 % del contexto, otro hook ([`ctx-guard.js`](scripts/ctx-guard.js)) crea un borrador en `docs/handoffs/` para que la siguiente sesión continúe.
+- **Specs primero:** las reglas y los criterios de aceptación de cada funcionalidad se escriben en [`docs/specs/`](docs/specs/) antes del código.
+- **Datos protegidos:** la lectura de `.env` está bloqueada en la configuración, y las pruebas usan datos inventados.
+
+Para usar el equipo:
+
+```bash
+claude --agent orchestrator
+```
+
+La guía completa, con ramas y worktrees, está en [docs/git-flow.md](docs/git-flow.md).
+
 ## Requisitos
 
 - Node.js 22.13 o superior (usa el módulo `node:sqlite` integrado; no requiere compilar nada).

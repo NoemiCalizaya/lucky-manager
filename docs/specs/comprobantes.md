@@ -1,7 +1,7 @@
 # Spec · Pagos con comprobante
 
 Para: desarrolladores que van a implementar la funcionalidad y QA que la valida; la dueña y el lead que responden las preguntas abiertas.
-Estado: **fase 1 implementada (2026-12-11); pruebas automáticas en `test/comprobantes.test.js`.** Rama `feature/comprobantes`, pendiente de commit y PR. Queda abierta solo la pregunta 8 (cuenta bancaria); no bloquea (ver sección 8). La fase 2 (subida por la familia) no se implementó.
+Estado: **fase 1 implementada (2026-12-11); pruebas automáticas en `test/comprobantes-*.test.js`.** Rama `feature/comprobantes`, pendiente de commit y PR. Queda abierta solo la pregunta 8 (cuenta bancaria); no bloquea (ver sección 8). La fase 2 (subida por la familia) no se implementó.
 Relacionada con: [cobros.md](cobros.md) (cobros, referencia y pago en efectivo), decisiones T5, T6, T7 y N10 en [decisiones.md](../decisiones.md).
 Fuente del código actual: `src/services/payments.js` (`marcarPagado`), `src/services/billing.js`, `src/providers/qr.js`, `src/routes.js` (rutas de cobros), `src/db.js`.
 
@@ -181,8 +181,8 @@ La pantalla de «datos para pagar» (regla 17) debe mostrar banco, cuenta o QR e
 - Se usa `multer` 2.5.0 (compatible con Express 5) con almacenamiento en memoria y límites (5 MB, un archivo); la firma del archivo se comprueba antes de escribirlo en disco, con permisos `0700` en la carpeta y `0600` en el archivo. Multer corre antes de `csrf()` solo en la subida, con sesión y permiso ya comprobados (decisión T11).
 - Agregar `data/comprobantes/` a `.gitignore` (si no queda cubierto por `data/`).
 - Una carpeta por mes (`data/comprobantes/2026-12/`) facilita respaldos y la retención.
-- Las pruebas van en `test/comprobantes.test.js`: reglas de negocio con la base en memoria y rutas por HTTP como en `test/http.test.js`.
+- Las pruebas van en `test/comprobantes-*.test.js`, divididas por tema (subida, revisión, reglas, rutas HTTP y seguridad HTTP), con las ayudas comunes en `test/ayudas-comprobantes.js`: reglas de negocio con la base en memoria y rutas por HTTP como en `test/http.test.js`.
 
 ## 11. Pruebas
 
-Los casos manuales están en [qa.md](../qa.md), sección 8 (por ejecutar a mano). Las pruebas automáticas están en `test/comprobantes.test.js`.
+Los casos manuales están en [qa.md](../qa.md), sección 8 (por ejecutar a mano). Las pruebas automáticas están en `test/comprobantes-*.test.js`.
